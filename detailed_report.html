@@ -1,0 +1,2655 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>تقرير أكاديمي مفصل: تدريب نموذج Gemma 3:270m باستخدام تقنية LoRA</title>
+    <style>
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            line-height: 1.8;
+            margin: 0;
+            padding: 20px;
+            background: linear-gradient(135deg, #f5f7fa 0%, #c3cfe2 100%);
+            color: #333;
+        }
+        .container {
+            max-width: 1200px;
+            margin: 0 auto;
+            background: white;
+            padding: 40px;
+            border-radius: 15px;
+            box-shadow: 0 10px 30px rgba(0,0,0,0.1);
+        }
+        .header {
+            text-align: center;
+            border-bottom: 3px solid #2c3e50;
+            padding-bottom: 30px;
+            margin-bottom: 40px;
+        }
+        h1 {
+            color: #2c3e50;
+            font-size: 2.5em;
+            margin-bottom: 10px;
+            text-shadow: 2px 2px 4px rgba(0,0,0,0.1);
+        }
+        .subtitle {
+            color: #7f8c8d;
+            font-size: 1.2em;
+            margin-bottom: 20px;
+        }
+        .university-info {
+            background: #ecf0f1;
+            padding: 15px;
+            border-radius: 8px;
+            margin-bottom: 30px;
+        }
+        h2 {
+            color: #34495e;
+            border-bottom: 2px solid #3498db;
+            padding-bottom: 10px;
+            margin-top: 40px;
+        }
+        h3 {
+            color: #2980b9;
+            margin-top: 30px;
+        }
+        h4 {
+            color: #8e44ad;
+            margin-top: 25px;
+        }
+        .code-block {
+            background: #1e1e1e;
+            color: #d4d4d4;
+            padding: 20px;
+            border-radius: 8px;
+            font-family: 'Courier New', monospace;
+            margin: 15px 0;
+            overflow-x: auto;
+            border-left: 4px solid #007acc;
+            border: 1px solid #404040;
+        }
+        .code-block pre {
+            color: #d4d4d4;
+            margin: 0;
+        }
+        .code-block code {
+            color: #d4d4d4;
+            background: transparent;
+        }
+        .explanation-box {
+            background: #e8f4fd;
+            border: 1px solid #3498db;
+            border-radius: 8px;
+            padding: 20px;
+            margin: 15px 0;
+            border-left: 4px solid #3498db;
+        }
+        .warning-box {
+            background: #fef5e7;
+            border: 1px solid #f39c12;
+            border-radius: 8px;
+            padding: 20px;
+            margin: 15px 0;
+            border-left: 4px solid #f39c12;
+        }
+        .info-box {
+            background: #e8f8f5;
+            border: 1px solid #27ae60;
+            border-radius: 8px;
+            padding: 20px;
+            margin: 15px 0;
+            border-left: 4px solid #27ae60;
+        }
+        .table-container {
+            overflow-x: auto;
+            margin: 20px 0;
+        }
+        table {
+            width: 100%;
+            border-collapse: collapse;
+            background: white;
+            border-radius: 8px;
+            overflow: hidden;
+            box-shadow: 0 4px 6px rgba(0,0,0,0.1);
+        }
+        th, td {
+            padding: 12px;
+            text-align: right;
+            border-bottom: 1px solid #ddd;
+        }
+        th {
+            background: #3498db;
+            color: white;
+            font-weight: bold;
+        }
+        tr:nth-child(even) {
+            background: #f8f9fa;
+        }
+        .toc {
+            background: #f8f9fa;
+            border: 1px solid #dee2e6;
+            border-radius: 8px;
+            padding: 20px;
+            margin: 30px 0;
+        }
+        .toc ul {
+            list-style-type: none;
+            padding-right: 0;
+        }
+        .toc li {
+            margin: 8px 0;
+            padding-right: 20px;
+        }
+        .toc a {
+            color: #2980b9;
+            text-decoration: none;
+            font-weight: 500;
+        }
+        .toc a:hover {
+            color: #3498db;
+            text-decoration: underline;
+        }
+        .figure {
+            text-align: center;
+            margin: 30px 0;
+        }
+        .figure img {
+            max-width: 100%;
+            border-radius: 8px;
+            box-shadow: 0 4px 8px rgba(0,0,0,0.1);
+        }
+        .figure-caption {
+            color: #7f8c8d;
+            font-style: italic;
+            margin-top: 10px;
+        }
+        .author-info {
+            background: #f8f9fa;
+            border-radius: 8px;
+            padding: 20px;
+            margin: 20px 0;
+            text-align: center;
+        }
+        .mathematical-formula {
+            background: #f8f9fa;
+            border: 2px solid #8e44ad;
+            border-radius: 8px;
+            padding: 20px;
+            margin: 15px 0;
+            text-align: center;
+            font-family: 'Times New Roman', serif;
+            border-left: 4px solid #8e44ad;
+            color: #212529;
+        }
+        .mathematical-formula code {
+            background: #e9ecef;
+            color: #495057;
+            padding: 8px 12px;
+            border-radius: 4px;
+            font-weight: bold;
+            border: 1px solid #ced4da;
+        }
+        .mathematical-formula p {
+            color: #495057;
+            margin: 10px 0;
+        }
+        .flowchart {
+            background: #f8f9fa;
+            border: 2px dashed #007bff;
+            border-radius: 8px;
+            padding: 20px;
+            margin: 20px 0;
+            text-align: center;
+            color: #212529;
+        }
+        .flowchart h4, .flowchart h5 {
+            color: #007bff;
+        }
+        .flowchart pre {
+            color: #495057;
+            background: #ffffff;
+            padding: 15px;
+            border-radius: 4px;
+            border: 1px solid #dee2e6;
+        }
+        .concept-box {
+            background: #f8f9fa;
+            border: 2px solid #dc3545;
+            border-radius: 8px;
+            padding: 20px;
+            margin: 15px 0;
+            border-left: 4px solid #dc3545;
+            color: #212529;
+        }
+        .concept-box h4, .concept-box h5 {
+            color: #dc3545;
+        }
+        .deep-dive {
+            background: linear-gradient(135deg, #f8f9fa 0%, #e9ecef 100%);
+            color: #212529;
+            padding: 25px;
+            border-radius: 10px;
+            margin: 25px 0;
+            border: 2px solid #6c757d;
+        }
+        .deep-dive h4 {
+            color: #495057;
+            border-bottom: 2px solid #6c757d;
+            padding-bottom: 10px;
+        }
+        .deep-dive h5 {
+            color: #6c757d;
+        }
+        .file-structure {
+            background: #f8f9fa;
+            border: 1px solid #dee2e6;
+            border-radius: 8px;
+            padding: 20px;
+            font-family: 'Courier New', monospace;
+            margin: 20px 0;
+        }
+        .terminology {
+            background: #fff9e6;
+            border: 2px solid #f39c12;
+            border-radius: 8px;
+            padding: 20px;
+            margin: 15px 0;
+            border-left: 4px solid #f39c12;
+            color: #212529;
+        }
+        .terminology h4, .terminology h5 {
+            color: #e67e22;
+        }
+        .sidebar {
+            float: left;
+            width: 25%;
+            background: #f8f9fa;
+            padding: 20px;
+            margin-left: 20px;
+            border-radius: 8px;
+            border: 1px solid #dee2e6;
+        }
+        .main-content {
+            width: 70%;
+            float: right;
+        }
+        .clearfix::after {
+            content: "";
+            display: table;
+            clear: both;
+        }
+        @media (max-width: 768px) {
+            .sidebar, .main-content {
+                width: 100%;
+                float: none;
+                margin: 0;
+            }
+        }
+        .highlight {
+            background: #fff3cd;
+            color: #856404;
+            padding: 3px 6px;
+            border-radius: 4px;
+            font-weight: bold;
+            border: 1px solid #ffeaa7;
+        }
+        .emoji {
+            font-size: 1.2em;
+        }
+        
+        /* إضافات لضمان وضوح النص في جميع المربعات */
+        .deep-dive p, .deep-dive li, .deep-dive ul, .deep-dive ol {
+            color: #212529 !important;
+        }
+        .concept-box p, .concept-box li, .concept-box ul, .concept-box ol {
+            color: #212529 !important;
+        }
+        .explanation-box p, .explanation-box li, .explanation-box ul, .explanation-box ol {
+            color: #212529 !important;
+        }
+        .warning-box p, .warning-box li, .warning-box ul, .warning-box ol {
+            color: #212529 !important;
+        }
+        .info-box p, .info-box li, .info-box ul, .info-box ol {
+            color: #212529 !important;
+        }
+        .flowchart div, .flowchart p {
+            color: #495057 !important;
+        }
+        .terminology p, .terminology li, .terminology ul, .terminology ol {
+            color: #212529 !important;
+        }
+        .file-structure pre {
+            color: #495057 !important;
+        }
+        
+        /* تحسين الجداول */
+        th {
+            background: #007bff !important;
+            color: white !important;
+        }
+        td {
+            color: #212529 !important;
+        }
+        
+        /* ضمان وضوح النص في جميع العناصر الأخرى */
+        .toc p, .toc li {
+            color: #212529 !important;
+        }
+        .author-info p {
+            color: #212529 !important;
+        }
+        .sidebar p, .sidebar li {
+            color: #212529 !important;
+        }
+        .university-info {
+            color: #212529 !important;
+        }
+        
+        /* تحسين الخط والحجم */
+        .code-block {
+            font-size: 14px;
+            line-height: 1.6;
+        }
+        .mathematical-formula {
+            font-size: 16px;
+        }
+        .mathematical-formula code {
+            font-size: 18px;
+            font-weight: 600;
+        }
+        
+        /* تحسين العناوين في المربعات */
+        .deep-dive h4, .deep-dive h5, .deep-dive h6 {
+            color: #495057 !important;
+        }
+        .concept-box h4, .concept-box h5, .concept-box h6 {
+            color: #dc3545 !important;
+        }
+        .explanation-box h4, .explanation-box h5, .explanation-box h6 {
+            color: #0066cc !important;
+        }
+        .warning-box h4, .warning-box h5, .warning-box h6 {
+            color: #e67e22 !important;
+        }
+        .info-box h4, .info-box h5, .info-box h6 {
+            color: #27ae60 !important;
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <!-- Header Section -->
+        <div class="header">
+            <h1>🤖 تقرير أكاديمي شامل</h1>
+            <div class="subtitle">
+                تدريب نموذج Gemma 3:270m باستخدام تقنية LoRA<br>
+                دراسة تطبيقية عميقة في معالجة اللغات الطبيعية والذكاء الاصطناعي
+            </div>
+            
+            <div class="university-info">
+                <strong>إعداد:</strong> نظام الذكاء الاصطناعي المتقدم<br>
+                <strong>التخصص:</strong> علوم الحاسوب - معالجة اللغات الطبيعية<br>
+                <strong>التاريخ:</strong> <span id="current-date"></span><br>
+                <strong>نوع التقرير:</strong> دراسة تطبيقية متقدمة
+            </div>
+        </div>
+
+        <!-- Table of Contents -->
+        <div class="toc">
+            <h2>🔍 فهرس المحتويات</h2>
+            <ul>
+                <li><a href="#abstract">الملخص التنفيذي</a></li>
+                <li><a href="#introduction">1. المقدمة والأساسيات النظرية</a>
+                    <ul>
+                        <li><a href="#llm-fundamentals">1.1 أساسيات النماذج اللغوية الكبيرة</a></li>
+                        <li><a href="#transformer-architecture">1.2 معمارية المحولات (Transformers)</a></li>
+                        <li><a href="#attention-mechanism">1.3 آلية الانتباه (Attention Mechanism)</a></li>
+                        <li><a href="#gemma-overview">1.4 نظرة عامة على نموذج Gemma</a></li>
+                    </ul>
+                </li>
+                <li><a href="#lora-theory">2. النظرية العلمية لتقنية LoRA</a>
+                    <ul>
+                        <li><a href="#parameter-efficiency">2.1 كفاءة المعاملات في التعلم العميق</a></li>
+                        <li><a href="#low-rank-adaptation">2.2 التكيف منخفض الرتبة</a></li>
+                        <li><a href="#mathematical-foundation">2.3 الأسس الرياضية لـ LoRA</a></li>
+                        <li><a href="#advantages-limitations">2.4 المزايا والقيود</a></li>
+                    </ul>
+                </li>
+                <li><a href="#project-architecture">3. بنية المشروع والتصميم المعماري</a></li>
+                <li><a href="#configuration-analysis">4. تحليل نظام الإعدادات</a></li>
+                <li><a href="#model-download">5. نظام تنزيل وإدارة النماذج</a></li>
+                <li><a href="#data-preparation">6. إعداد ومعالجة البيانات</a></li>
+                <li><a href="#training-implementation">7. تنفيذ عملية التدريب</a></li>
+                <li><a href="#testing-evaluation">8. الاختبار والتقييم</a></li>
+                <li><a href="#utilities-helpers">9. الأدوات والدوال المساعدة</a></li>
+                <li><a href="#automation-orchestration">10. الأتمتة والتنسيق</a></li>
+                <li><a href="#results-analysis">11. تحليل النتائج والأداء</a></li>
+                <li><a href="#conclusion">12. الخلاصة والتوصيات المستقبلية</a></li>
+                <li><a href="#references">13. المراجع والمصادر</a></li>
+            </ul>
+        </div>
+
+        <!-- Abstract -->
+        <section id="abstract">
+            <h2>📋 الملخص التنفيذي</h2>
+            
+            <div class="explanation-box">
+                <h4>🎯 هدف البحث</h4>
+                <p>
+                    يهدف هذا التقرير إلى تقديم دراسة شاملة ومتعمقة لعملية تدريب نموذج <strong>Gemma 3:270m</strong> 
+                    باستخدام تقنية <strong>LoRA (Low-Rank Adaptation)</strong>، مع التركيز على الجوانب النظرية والتطبيقية 
+                    لهذه التقنية المتقدمة في مجال معالجة اللغات الطبيعية.
+                </p>
+            </div>
+
+            <div class="info-box">
+                <h4>🔬 المنهجية العلمية</h4>
+                <p>
+                    اتبعنا منهجية علمية دقيقة تشمل:
+                </p>
+                <ul>
+                    <li><strong>التحليل النظري:</strong> دراسة الأسس الرياضية والخوارزمية لتقنية LoRA</li>
+                    <li><strong>التطبيق العملي:</strong> تنفيذ نظام متكامل للتدريب مع مراقبة الأداء</li>
+                    <li><strong>التوثيق الشامل:</strong> توثيق كل مرحلة بتفصيل أكاديمي</li>
+                    <li><strong>التقييم المتقدم:</strong> قياس الأداء باستخدام مقاييس متعددة</li>
+                </ul>
+            </div>
+
+            <div class="concept-box">
+                <h4>💡 الابتكارات الرئيسية</h4>
+                <ol>
+                    <li><strong>نظام إعدادات متقدم:</strong> تصميم نظام مرن وقابل للتخصيص للتحكم في جميع معاملات التدريب</li>
+                    <li><strong>معالجة البيانات الذكية:</strong> نظام متطور لمعالجة البيانات ثنائية اللغة (عربي/إنجليزي)</li>
+                    <li><strong>مراقبة الأداء الفورية:</strong> نظام مراقبة شامل لموارد النظام وتقدم التدريب</li>
+                    <li><strong>التقييم المقارن:</strong> أدوات متقدمة لمقارنة أداء النماذج المختلفة</li>
+                </ol>
+            </div>
+
+            <div class="warning-box">
+                <h4>⚠️ التحديات التقنية المعالجة</h4>
+                <ul>
+                    <li><strong>إدارة الذاكرة:</strong> تحسين استخدام ذاكرة GPU باستخدام تقنيات الكمية والدقة المختلطة</li>
+                    <li><strong>استقرار التدريب:</strong> تطبيق تقنيات التنظيم والضبط الدقيق لمعاملات التعلم</li>
+                    <li><strong>التوافق عبر المنصات:</strong> ضمان عمل النظام على بيئات مختلفة (Windows/Linux/macOS)</li>
+                    <li><strong>معالجة الأخطاء:</strong> نظام شامل للتعامل مع الأخطاء وإعادة المحاولة</li>
+                </ul>
+            </div>
+        </section>
+
+        <!-- Introduction and Theoretical Foundations -->
+        <section id="introduction">
+            <h2>1️⃣ المقدمة والأساسيات النظرية</h2>
+            
+            <div id="llm-fundamentals">
+                <h3>1.1 أساسيات النماذج اللغوية الكبيرة</h3>
+                
+                <div class="deep-dive">
+                    <h4>🧠 مفهوم النماذج اللغوية الكبيرة</h4>
+                    <p>
+                        النماذج اللغوية الكبيرة (Large Language Models - LLMs) هي شبكات عصبية عميقة تحتوي على 
+                        مليارات المعاملات، مدربة على كميات هائلة من النصوص لتعلم الأنماط اللغوية والمعرفة العامة.
+                    </p>
+                    
+                    <p><strong>الخصائص الأساسية:</strong></p>
+                    <ul>
+                        <li><strong>الحجم الضخم:</strong> مئات المليارات من المعاملات</li>
+                        <li><strong>القدرة التوليدية:</strong> إنتاج نصوص طبيعية ومترابطة</li>
+                        <li><strong>التعلم السياقي:</strong> فهم السياق والمعنى الضمني</li>
+                        <li><strong>المرونة:</strong> التكيف مع مهام متنوعة</li>
+                    </ul>
+                </div>
+
+                <div class="mathematical-formula">
+                    <h4>📐 النموذج الرياضي الأساسي</h4>
+                    <p><strong>احتمالية النص التالي:</strong></p>
+                    <code>P(w_t | w_1, w_2, ..., w_{t-1}) = softmax(W_o × h_t + b_o)</code>
+                    <br><br>
+                    <p>حيث:</p>
+                    <ul style="text-align: right; list-style: none;">
+                        <li><strong>w_t:</strong> الكلمة في الموضع t</li>
+                        <li><strong>h_t:</strong> التمثيل المخفي في الموضع t</li>
+                        <li><strong>W_o:</strong> مصفوفة الإخراج</li>
+                        <li><strong>b_o:</strong> متجه الانحياز</li>
+                    </ul>
+                </div>
+
+                <div class="terminology">
+                    <h4>📚 المصطلحات الأساسية</h4>
+                    <div class="table-container">
+                        <table>
+                            <tr>
+                                <th>المصطلح</th>
+                                <th>التعريف</th>
+                                <th>الأهمية</th>
+                            </tr>
+                            <tr>
+                                <td><strong>Token</strong></td>
+                                <td>وحدة أساسية في معالجة النص (كلمة أو جزء من كلمة)</td>
+                                <td>أساس فهم النموذج للنص</td>
+                            </tr>
+                            <tr>
+                                <td><strong>Embedding</strong></td>
+                                <td>تمثيل رقمي متجه للكلمات</td>
+                                <td>تحويل النص إلى شكل قابل للمعالجة</td>
+                            </tr>
+                            <tr>
+                                <td><strong>Context Window</strong></td>
+                                <td>عدد الرموز التي يمكن للنموذج معالجتها دفعة واحدة</td>
+                                <td>يحدد قدرة النموذج على فهم السياق الطويل</td>
+                            </tr>
+                            <tr>
+                                <td><strong>Parameters</strong></td>
+                                <td>الأوزان والانحيازات القابلة للتعلم في النموذج</td>
+                                <td>تحدد قدرة النموذج التعبيرية</td>
+                            </tr>
+                        </table>
+                    </div>
+                </div>
+            </div>
+
+            <div id="transformer-architecture">
+                <h3>1.2 معمارية المحولات (Transformers)</h3>
+                
+                <div class="concept-box">
+                    <h4>🏗️ الثورة المعمارية</h4>
+                    <p>
+                        معمارية المحولات، التي قُدمت في ورقة "Attention Is All You Need" عام 2017، 
+                        أحدثت ثورة في مجال معالجة اللغات الطبيعية من خلال الاعتماد بالكامل على آلية الانتباه.
+                    </p>
+                </div>
+
+                <div class="flowchart">
+                    <h4>🔄 تدفق المعلومات في المحول</h4>
+                    <div style="font-family: monospace; text-align: left; direction: ltr;">
+                        <pre>
+    Input Text → Tokenization → Embeddings
+           ↓
+    Positional Encoding (إضافة معلومات الموضع)
+           ↓
+    Multi-Head Attention (انتباه متعدد الرؤوس)
+           ↓
+    Add & Norm (إضافة وتطبيع)
+           ↓
+    Feed Forward Network (شبكة تغذية أمامية)
+           ↓
+    Add & Norm (إضافة وتطبيع)
+           ↓
+    [تكرار الطبقات...]
+           ↓
+    Final Layer Norm → Output Projection → Softmax
+                        </pre>
+                    </div>
+                </div>
+
+                <div class="deep-dive">
+                    <h4>🔍 المكونات الأساسية للمحول</h4>
+                    
+                    <h5>أ) طبقة الانتباه متعدد الرؤوس (Multi-Head Attention)</h5>
+                    <div class="mathematical-formula">
+                        <code>MultiHead(Q, K, V) = Concat(head_1, ..., head_h)W^O</code><br>
+                        <code>head_i = Attention(QW_i^Q, KW_i^K, VW_i^V)</code>
+                    </div>
+                    <p>
+                        تسمح هذه الطبقة للنموذج بالتركيز على أجزاء مختلفة من التسلسل المدخل في آن واحد، 
+                        مما يمكنه من فهم العلاقات المعقدة بين الكلمات.
+                    </p>
+
+                    <h5>ب) شبكة التغذية الأمامية (Feed Forward Network)</h5>
+                    <div class="mathematical-formula">
+                        <code>FFN(x) = max(0, xW_1 + b_1)W_2 + b_2</code>
+                    </div>
+                    <p>
+                        شبكة خطية بسيطة تطبق تحويلات غير خطية على كل موضع بشكل منفصل، 
+                        مما يزيد من القدرة التعبيرية للنموذج.
+                    </p>
+
+                    <h5>ج) التطبيع الطبقي (Layer Normalization)</h5>
+                    <div class="mathematical-formula">
+                        <code>LayerNorm(x) = γ × (x - μ) / σ + β</code>
+                    </div>
+                    <p>
+                        يساعد في استقرار التدريب ويسرع عملية التقارب من خلال تطبيع التوزيعات داخل كل طبقة.
+                    </p>
+                </div>
+
+                <div class="info-box">
+                    <h4>📈 مزايا معمارية المحولات</h4>
+                    <ul>
+                        <li><strong>المعالجة المتوازية:</strong> يمكن معالجة جميع المواضع في التسلسل بالتوازي</li>
+                        <li><strong>التقاط التبعيات طويلة المدى:</strong> قدرة فائقة على فهم العلاقات البعيدة</li>
+                        <li><strong>القابلية للتوسع:</strong> أداء يتحسن مع زيادة الحجم والبيانات</li>
+                        <li><strong>المرونة:</strong> تطبيق واحد يمكن تكييفه لمهام متعددة</li>
+                    </ul>
+                </div>
+            </div>
+
+            <div id="attention-mechanism">
+                <h3>1.3 آلية الانتباه (Attention Mechanism)</h3>
+                
+                <div class="deep-dive">
+                    <h4>🎯 فهم آلية الانتباه العميق</h4>
+                    <p>
+                        آلية الانتباه هي القلب النابض للمحولات. تحاكي هذه الآلية قدرة الإنسان على التركيز 
+                        على أجزاء مهمة من المعلومات أثناء معالجة النص.
+                    </p>
+                </div>
+
+                <div class="mathematical-formula">
+                    <h4>🧮 الصيغة الرياضية للانتباه</h4>
+                    <code>Attention(Q, K, V) = softmax(QK^T / √d_k)V</code>
+                    <br><br>
+                    <p><strong>المكونات:</strong></p>
+                    <ul style="text-align: right; list-style: none;">
+                        <li><strong>Q (Queries):</strong> مصفوفة الاستعلامات - "ما الذي نبحث عنه؟"</li>
+                        <li><strong>K (Keys):</strong> مصفوفة المفاتيح - "ما المتاح للبحث فيه؟"</li>
+                        <li><strong>V (Values):</strong> مصفوفة القيم - "ما المعلومات الفعلية؟"</li>
+                        <li><strong>d_k:</strong> بُعد مصفوفة المفاتيح (للتطبيع)</li>
+                    </ul>
+                </div>
+
+                <div class="concept-box">
+                    <h4>💭 التفسير البديهي للانتباه</h4>
+                    <p>
+                        تخيل أنك تقرأ جملة طويلة وتريد فهم معنى كلمة معينة. عقلك تلقائياً "ينتبه" إلى الكلمات 
+                        الأخرى في الجملة التي تساعد في فهم هذه الكلمة. هذا بالضبط ما تفعله آلية الانتباه.
+                    </p>
+                    
+                    <p><strong>مثال تطبيقي:</strong></p>
+                    <div class="code-block">
+الجملة: "الطائرة التي حلقت فوق المدينة كانت سريعة"
+
+عند معالجة كلمة "حلقت":
+- الانتباه العالي: "الطائرة" (الفاعل)
+- الانتباه المتوسط: "فوق المدينة" (الظرف)
+- الانتباه المنخفض: "كانت سريعة" (معلومات إضافية)
+                    </div>
+                </div>
+
+                <div class="info-box">
+                    <h4>🔍 أنواع الانتباه المختلفة</h4>
+                    
+                    <h5>1. الانتباه الذاتي (Self-Attention)</h5>
+                    <p>
+                        يربط المواضع المختلفة في نفس التسلسل. يساعد النموذج على فهم العلاقات الداخلية بين كلمات الجملة.
+                    </p>
+                    
+                    <h5>2. الانتباه المتقاطع (Cross-Attention)</h5>
+                    <p>
+                        يربط بين تسلسلين مختلفين (مثل النص المصدر والهدف في الترجمة).
+                    </p>
+                    
+                    <h5>3. الانتباه المقنع (Masked Attention)</h5>
+                    <p>
+                        يمنع النموذج من رؤية الكلمات المستقبلية، مما يجعله مناسباً لمهام التوليد.
+                    </p>
+                </div>
+
+                <div class="warning-box">
+                    <h4>⚡ التحدي الحاسوبي للانتباه</h4>
+                    <p>
+                        التعقيد الحاسوبي لآلية الانتباه هو O(n²) حيث n هو طول التسلسل. هذا يعني أن المعالجة 
+                        تصبح أبطأ بشكل تربيعي مع زيادة طول النص.
+                    </p>
+                    
+                    <div class="table-container">
+                        <table>
+                            <tr>
+                                <th>طول التسلسل</th>
+                                <th>العمليات المطلوبة</th>
+                                <th>الذاكرة المستخدمة</th>
+                            </tr>
+                            <tr>
+                                <td>512 رمز</td>
+                                <td>262,144 عملية</td>
+                                <td>متوسطة</td>
+                            </tr>
+                            <tr>
+                                <td>2048 رمز</td>
+                                <td>4,194,304 عملية</td>
+                                <td>عالية</td>
+                            </tr>
+                            <tr>
+                                <td>8192 رمز</td>
+                                <td>67,108,864 عملية</td>
+                                <td>عالية جداً</td>
+                            </tr>
+                        </table>
+                    </div>
+                </div>
+            </div>
+
+            <div id="gemma-overview">
+                <h3>1.4 نظرة عامة على نموذج Gemma</h3>
+                
+                <div class="deep-dive">
+                    <h4>💎 تقديم عائلة نماذج Gemma</h4>
+                    <p>
+                        Gemma هي عائلة من النماذج اللغوية مفتوحة المصدر تم تطويرها من قبل Google، 
+                        مبنية على نفس الأساس التقني لنماذج Gemini ولكن بحجم أصغر وكفاءة أعلى.
+                    </p>
+                </div>
+
+                <div class="table-container">
+                    <h4>📊 مقارنة أحجام نماذج Gemma</h4>
+                    <table>
+                        <tr>
+                            <th>النموذج</th>
+                            <th>عدد المعاملات</th>
+                            <th>حجم الذاكرة</th>
+                            <th>الاستخدام المثالي</th>
+                        </tr>
+                        <tr>
+                            <td><strong>Gemma 270M</strong></td>
+                            <td>270 مليون</td>
+                            <td>~1 GB</td>
+                            <td>التجارب والتطوير السريع</td>
+                        </tr>
+                        <tr>
+                            <td>Gemma 2B</td>
+                            <td>2 مليار</td>
+                            <td>~4 GB</td>
+                            <td>التطبيقات المتوسطة</td>
+                        </tr>
+                        <tr>
+                            <td>Gemma 7B</td>
+                            <td>7 مليار</td>
+                            <td>~14 GB</td>
+                            <td>التطبيقات المتقدمة</td>
+                        </tr>
+                    </table>
+                </div>
+
+                <div class="concept-box">
+                    <h4>🎯 لماذا اختيار Gemma 270M؟</h4>
+                    <ul>
+                        <li><strong>سهولة التجريب:</strong> حجم صغير يسمح بالتجريب السريع</li>
+                        <li><strong>موارد محدودة:</strong> يعمل على أجهزة متواضعة</li>
+                        <li><strong>سرعة التدريب:</strong> وقت تدريب قصير</li>
+                        <li><strong>فهم المفاهيم:</strong> مثالي لتعلم تقنيات التدريب</li>
+                        <li><strong>التطوير التكراري:</strong> اختبار سريع للأفكار</li>
+                    </ul>
+                </div>
+
+                <div class="info-box">
+                    <h4>🔧 الخصائص التقنية لـ Gemma</h4>
+                    <ul>
+                        <li><strong>المعمارية:</strong> Transformer decoder-only</li>
+                        <li><strong>آلية الانتباه:</strong> Multi-Query Attention (MQA)</li>
+                        <li><strong>دالة التفعيل:</strong> GeGLU</li>
+                        <li><strong>التطبيع:</strong> RMSNorm</li>
+                        <li><strong>الترميز:</strong> SentencePiece tokenizer</li>
+                        <li><strong>حجم المفردات:</strong> 256,000 رمز</li>
+                    </ul>
+                </div>
+
+                <div class="mathematical-formula">
+                    <h4>📐 المعادلات الأساسية في Gemma</h4>
+                    
+                    <p><strong>1. دالة التفعيل GeGLU:</strong></p>
+                    <code>GeGLU(x) = (xW_1 + b_1) ⊙ gelu(xW_2 + b_2)</code>
+                    
+                    <p><strong>2. RMSNorm:</strong></p>
+                    <code>RMSNorm(x) = x / √(mean(x²) + ε) × γ</code>
+                    
+                    <p><strong>3. Multi-Query Attention:</strong></p>
+                    <code>MQA(Q, K, V) = Concat(head_1, ..., head_h)W^O</code><br>
+                    <code>حيث K و V مشتركان بين جميع الرؤوس</code>
+                </div>
+            </div>
+        </section>
+
+        <!-- LoRA Theory Section -->
+        <section id="lora-theory">
+            <h2>2️⃣ النظرية العلمية لتقنية LoRA</h2>
+            
+            <div id="parameter-efficiency">
+                <h3>2.1 كفاءة المعاملات في التعلم العميق</h3>
+                
+                <div class="deep-dive">
+                    <h4>🎯 مشكلة الضبط الدقيق التقليدي</h4>
+                    <p>
+                        الضبط الدقيق التقليدي للنماذج الكبيرة يواجه تحديات جوهرية تتطلب حلولاً مبتكرة:
+                    </p>
+                    
+                    <ul>
+                        <li><strong>استهلاك الذاكرة الهائل:</strong> تدريب جميع المعاملات يتطلب ذاكرة ضخمة</li>
+                        <li><strong>الوقت الطويل:</strong> التدريب الكامل يستغرق وقتاً طويلاً جداً</li>
+                        <li><strong>عدم الاستقرار:</strong> خطر فقدان المعرفة المكتسبة سابقاً (Catastrophic Forgetting)</li>
+                        <li><strong>التكلفة الحاسوبية:</strong> استهلاك طاقة وموارد حاسوبية هائلة</li>
+                    </ul>
+                </div>
+
+                <div class="mathematical-formula">
+                    <h4>📊 تحليل التعقيد الحاسوبي</h4>
+                    <p><strong>للضبط الدقيق الكامل:</strong></p>
+                    <code>Memory = Parameters × (Gradients + Optimizer_States + Activations)</code><br>
+                    <code>≈ P × (1 + 1 + 2) = 4P</code>
+                    
+                    <p><strong>مثال عملي لنموذج 7B:</strong></p>
+                    <ul style="text-align: right; list-style: none;">
+                        <li>المعاملات: 7 مليار × 4 بايت = 28 GB</li>
+                        <li>التدرجات: 28 GB إضافية</li>
+                        <li>حالات المحسن: 56 GB إضافية</li>
+                        <li><strong>المجموع: ~112 GB من ذاكرة GPU</strong></li>
+                    </ul>
+                </div>
+
+                <div class="concept-box">
+                    <h4>💡 مفهوم الكفاءة في المعاملات</h4>
+                    <p>
+                        كفاءة المعاملات تعني تحقيق أداء قريب من الضبط الدقيق الكامل باستخدام جزء صغير فقط 
+                        من المعاملات القابلة للتدريب. هذا المفهوم مبني على فرضية أن:
+                    </p>
+                    
+                    <div class="explanation-box">
+                        <strong>فرضية الأبعاد الداخلية المنخفضة (Intrinsic Dimensionality Hypothesis):</strong>
+                        <br><br>
+                        التحديثات المطلوبة للتكيف مع مهمة جديدة تقع في فضاء فرعي منخفض الأبعاد من 
+                        فضاء المعاملات الكامل. بمعنى آخر، لا نحتاج لتغيير جميع المعاملات للحصول على أداء جيد.
+                    </div>
+                </div>
+
+                <div class="warning-box">
+                    <h4>⚗️ التجارب العلمية الداعمة</h4>
+                    <p>
+                        أثبتت الدراسات التجريبية صحة فرضية الأبعاد المنخفضة من خلال:
+                    </p>
+                    <ul>
+                        <li><strong>تجارب Li et al. (2018):</strong> أظهرت أن 200-5000 معامل كافية لمهام محددة</li>
+                        <li><strong>دراسات Aghajanyan et al. (2020):</strong> برهنت على وجود فضاءات فرعية فعالة</li>
+                        <li><strong>تحليلات Matrix Rank:</strong> معظم التحديثات لها رتبة منخفضة</li>
+                    </ul>
+                </div>
+
+                <div class="table-container">
+                    <h4>📈 مقارنة أساليب الكفاءة</h4>
+                    <table>
+                        <tr>
+                            <th>الطريقة</th>
+                            <th>المعاملات القابلة للتدريب</th>
+                            <th>استهلاك الذاكرة</th>
+                            <th>جودة الأداء</th>
+                            <th>سرعة التدريب</th>
+                        </tr>
+                        <tr>
+                            <td>الضبط الدقيق الكامل</td>
+                            <td>100%</td>
+                            <td>عالية جداً</td>
+                            <td>ممتازة</td>
+                            <td>بطيئة</td>
+                        </tr>
+                        <tr>
+                            <td>تجميد الطبقات</td>
+                            <td>10-30%</td>
+                            <td>متوسطة</td>
+                            <td>جيدة</td>
+                            <td>متوسطة</td>
+                        </tr>
+                        <tr>
+                            <td><strong>LoRA</strong></td>
+                            <td>0.1-1%</td>
+                            <td>منخفضة</td>
+                            <td>ممتازة</td>
+                            <td>سريعة</td>
+                        </tr>
+                        <tr>
+                            <td>AdaLoRA</td>
+                            <td>0.05-0.5%</td>
+                            <td>منخفضة جداً</td>
+                            <td>جيدة جداً</td>
+                            <td>سريعة</td>
+                        </tr>
+                    </table>
+                </div>
+            </div>
+
+            <div id="low-rank-adaptation">
+                <h3>2.2 التكيف منخفض الرتبة (Low-Rank Adaptation)</h3>
+                
+                <div class="deep-dive">
+                    <h4>🧮 المفهوم الرياضي للرتبة المنخفضة</h4>
+                    <p>
+                        <strong>تعريف الرتبة (Matrix Rank):</strong>
+                        رتبة المصفوفة هي أقصى عدد من الصفوف أو الأعمدة المستقلة خطياً فيها.
+                    </p>
+                    
+                    <div class="mathematical-formula">
+                        <p><strong>تفكيك المصفوفة منخفضة الرتبة:</strong></p>
+                        <code>W ∈ R^(d×k) مع رتبة r << min(d,k)</code><br>
+                        <code>W = A × B</code><br>
+                        <code>حيث A ∈ R^(d×r) و B ∈ R^(r×k)</code>
+                        
+                        <p><strong>تقليل المعاملات:</strong></p>
+                        <code>الأصلي: d × k معاملات</code><br>
+                        <code>مُفككة: (d × r) + (r × k) = r(d + k) معاملات</code><br>
+                        <code>التوفير: d×k - r(d+k) معاملات</code>
+                    </div>
+                </div>
+
+                <div class="concept-box">
+                    <h4>💡 الفكرة الأساسية لـ LoRA</h4>
+                    <p>
+                        بدلاً من تحديث المصفوفة الكاملة W، نحتفظ بها مجمدة ونضيف إليها تحديث منخفض الرتبة:
+                    </p>
+                    
+                    <div class="mathematical-formula">
+                        <code>W' = W₀ + ΔW</code><br>
+                        <code>حيث ΔW = A × B</code><br>
+                        <code>W₀: الأوزان الأصلية المجمدة</code><br>
+                        <code>A, B: مصفوفات قابلة للتدريب منخفضة الرتبة</code>
+                    </div>
+                    
+                    <p>
+                        هذا يعني أننا نحتاج فقط لتدريب المصفوفات A و B الصغيرتين بدلاً من W الكبيرة!
+                    </p>
+                </div>
+
+                <div class="flowchart">
+                    <h4>🔄 تدفق العمليات في LoRA</h4>
+                    <div style="font-family: monospace; text-align: left; direction: ltr;">
+                        <pre>
+    Input x
+      |
+      v
+  ┌─────────┐    ┌─────────┐
+  │  W₀·x   │ +  │  A·B·x  │  = Output
+  │(مجمد)   │    │(قابل    │
+  │         │    │للتدريب) │
+  └─────────┘    └─────────┘
+      |              |
+      v              v
+   الطريق         الطريق
+   الأصلي        الجديد
+   (ثابت)      (متكيف)
+                        </pre>
+                    </div>
+                </div>
+
+                <div class="info-box">
+                    <h4>🎯 مزايا LoRA الأساسية</h4>
+                    <ol>
+                        <li><strong>كفاءة الذاكرة:</strong> تقليل المعاملات بنسبة 99%+</li>
+                        <li><strong>سرعة التدريب:</strong> تدريب أسرع بشكل كبير</li>
+                        <li><strong>استقرار النموذج:</strong> الحفاظ على المعرفة الأصلية</li>
+                        <li><strong>قابلية النقل:</strong> سهولة تبديل المهام</li>
+                        <li><strong>تخصيص المهام:</strong> إنشاء نماذج متخصصة متعددة</li>
+                    </ol>
+                </div>
+
+                <div class="warning-box">
+                    <h4>⚠️ التحديات والقيود</h4>
+                    <ul>
+                        <li><strong>اختيار الرتبة r:</strong> يتطلب ضبط دقيق حسب المهمة</li>
+                        <li><strong>الطبقات المستهدفة:</strong> اختيار الطبقات المناسبة للتكيف</li>
+                        <li><strong>التوازن:</strong> بين تقليل المعاملات والحفاظ على الأداء</li>
+                        <li><strong>المهام المعقدة:</strong> قد تحتاج رتب أعلى</li>
+                    </ul>
+                </div>
+            </div>
+
+            <div id="mathematical-foundation">
+                <h3>2.3 الأسس الرياضية لـ LoRA</h3>
+                
+                <div class="mathematical-formula">
+                    <h4>📐 التعريف الرياضي الدقيق</h4>
+                    
+                    <p><strong>للطبقة الخطية الأصلية:</strong></p>
+                    <code>h = W₀x</code>
+                    
+                    <p><strong>مع LoRA:</strong></p>
+                    <code>h = W₀x + ΔWx = W₀x + BAx</code>
+                    
+                    <p><strong>حيث:</strong></p>
+                    <ul style="text-align: right; list-style: none;">
+                        <li><strong>W₀ ∈ R^(d×k):</strong> مصفوفة الأوزان الأصلية (مجمدة)</li>
+                        <li><strong>A ∈ R^(r×k):</strong> مصفوفة التكيف الأولى</li>
+                        <li><strong>B ∈ R^(d×r):</strong> مصفوفة التكيف الثانية</li>
+                        <li><strong>r:</strong> رتبة التكيف (r << min(d,k))</li>
+                    </ul>
+                </div>
+
+                <div class="deep-dive">
+                    <h4>🔬 تحليل التهيئة والتدريب</h4>
+                    
+                    <h5>أ) استراتيجية التهيئة</h5>
+                    <div class="mathematical-formula">
+                        <code>A ~ N(0, σ²): تهيئة عشوائية غاوسية</code><br>
+                        <code>B = 0: تهيئة بالأصفار</code>
+                    </div>
+                    <p>
+                        هذا يضمن أن ΔW = BA = 0 في البداية، فالنموذج يبدأ بنفس سلوك النموذج الأصلي.
+                    </p>
+
+                    <h5>ب) معامل التحجيم (Scaling Factor)</h5>
+                    <div class="mathematical-formula">
+                        <code>h = W₀x + (α/r) × BAx</code>
+                    </div>
+                    <p>
+                        حيث α معامل تحجيم يتحكم في قوة تأثير التكيف. النسبة α/r تجعل التأثير مستقلاً عن قيمة r.
+                    </p>
+                </div>
+
+                <div class="concept-box">
+                    <h4>🧮 حساب التوفير في المعاملات</h4>
+                    
+                    <p><strong>مثال عملي:</strong> طبقة attention في نموذج 7B</p>
+                    <div class="table-container">
+                        <table>
+                            <tr>
+                                <th>المصفوفة</th>
+                                <th>الأبعاد الأصلية</th>
+                                <th>المعاملات الأصلية</th>
+                                <th>معاملات LoRA (r=16)</th>
+                                <th>نسبة التوفير</th>
+                            </tr>
+                            <tr>
+                                <td>W_q</td>
+                                <td>4096 × 4096</td>
+                                <td>16.8M</td>
+                                <td>131K</td>
+                                <td>99.2%</td>
+                            </tr>
+                            <tr>
+                                <td>W_k</td>
+                                <td>4096 × 4096</td>
+                                <td>16.8M</td>
+                                <td>131K</td>
+                                <td>99.2%</td>
+                            </tr>
+                            <tr>
+                                <td>W_v</td>
+                                <td>4096 × 4096</td>
+                                <td>16.8M</td>
+                                <td>131K</td>
+                                <td>99.2%</td>
+                            </tr>
+                            <tr>
+                                <td>W_o</td>
+                                <td>4096 × 4096</td>
+                                <td>16.8M</td>
+                                <td>131K</td>
+                                <td>99.2%</td>
+                            </tr>
+                            <tr style="font-weight: bold; background: #e8f4fd;">
+                                <td>المجموع</td>
+                                <td>-</td>
+                                <td>67.2M</td>
+                                <td>524K</td>
+                                <td>99.2%</td>
+                            </tr>
+                        </table>
+                    </div>
+                </div>
+
+                <div class="mathematical-formula">
+                    <h4>📊 تحليل التدرج والتحسين</h4>
+                    
+                    <p><strong>تدرج فقدان الخسارة بالنسبة لـ A:</strong></p>
+                    <code>∂L/∂A = ∂L/∂h × B^T × x^T</code>
+                    
+                    <p><strong>تدرج فقدان الخسارة بالنسبة لـ B:</strong></p>
+                    <code>∂L/∂B = ∂L/∂h × x × A^T</code>
+                    
+                    <p><strong>تحديث المعاملات:</strong></p>
+                    <code>A ← A - η × ∂L/∂A</code><br>
+                    <code>B ← B - η × ∂L/∂B</code>
+                </div>
+
+                <div class="info-box">
+                    <h4>📈 تحليل التقارب النظري</h4>
+                    <p>
+                        دراسات نظرية أظهرت أن LoRA يمكنه تحقيق نفس أداء الضبط الدقيق الكامل تحت شروط معينة:
+                    </p>
+                    <ul>
+                        <li><strong>كفاية الرتبة:</strong> إذا كانت r أكبر من الرتبة الداخلية المطلوبة</li>
+                        <li><strong>توزيع البيانات:</strong> عندما تكون البيانات ضمن التوزيع المتوقع</li>
+                        <li><strong>استقرار التدريب:</strong> مع معدل تعلم مناسب</li>
+                    </ul>
+                </div>
+            </div>
+
+            <div id="advantages-limitations">
+                <h3>2.4 المزايا والقيود التفصيلية</h3>
+                
+                <div class="deep-dive">
+                    <h4>✅ المزايا الشاملة</h4>
+                    
+                    <h5>1. الكفاءة الحاسوبية</h5>
+                    <div class="explanation-box">
+                        <p><strong>تقليل الذاكرة:</strong></p>
+                        <ul>
+                            <li>تقليل معاملات التدريب بنسبة 99%+</li>
+                            <li>تقليل ذاكرة GPU المطلوبة بنسبة 70%+</li>
+                            <li>إمكانية التدريب على أجهزة أقل قوة</li>
+                        </ul>
+                        
+                        <p><strong>تسريع التدريب:</strong></p>
+                        <ul>
+                            <li>تدريب أسرع بـ 3-5 مرات</li>
+                            <li>تقليل عمليات الحوسبة المطلوبة</li>
+                            <li>تحسين كفاءة معالجة الدفعات</li>
+                        </ul>
+                    </div>
+
+                    <h5>2. المرونة والقابلية للنقل</h5>
+                    <div class="explanation-box">
+                        <p><strong>تبديل المهام السريع:</strong></p>
+                        <ul>
+                            <li>تحميل أوزان LoRA مختلفة للمهام المختلفة</li>
+                            <li>حفظ وتبديل التخصصات بسهولة</li>
+                            <li>دمج عدة تكيفات في نموذج واحد</li>
+                        </ul>
+                        
+                        <p><strong>التخصيص المتقدم:</strong></p>
+                        <ul>
+                            <li>إنشاء نماذج متخصصة لكل مستخدم</li>
+                            <li>تخصيص النموذج للمجالات المختلفة</li>
+                            <li>التكيف مع الأساليب اللغوية المتنوعة</li>
+                        </ul>
+                    </div>
+
+                    <h5>3. الاستقرار والأمان</h5>
+                    <div class="explanation-box">
+                        <p><strong>حماية النموذج الأساسي:</strong></p>
+                        <ul>
+                            <li>منع تدهور المعرفة الأصلية</li>
+                            <li>الحفاظ على قدرات النموذج العامة</li>
+                            <li>تقليل مخاطر التدريب المفرط</li>
+                        </ul>
+                    </div>
+                </div>
+
+                <div class="warning-box">
+                    <h4>⚠️ القيود والتحديات</h4>
+                    
+                    <h5>1. قيود الأداء</h5>
+                    <ul>
+                        <li><strong>المهام المعقدة جداً:</strong> قد تتطلب رتب عالية تقلل الكفاءة</li>
+                        <li><strong>التغييرات الجذرية:</strong> صعوبة في المهام التي تتطلب تغيير كبير</li>
+                        <li><strong>التوافق:</strong> ليس مناسباً لجميع أنواع النماذج</li>
+                    </ul>
+
+                    <h5>2. تحديات التطبيق</h5>
+                    <ul>
+                        <li><strong>اختيار المعاملات:</strong> ضبط r وα يتطلب خبرة</li>
+                        <li><strong>اختيار الطبقات:</strong> تحديد الطبقات المناسبة للتكيف</li>
+                        <li><strong>التوازن:</strong> بين الكفاءة والأداء</li>
+                    </ul>
+
+                    <h5>3. قيود البحث</h5>
+                    <ul>
+                        <li><strong>الفهم النظري:</strong> بعض الجوانب تحتاج لمزيد من البحث</li>
+                        <li><strong>التعميم:</strong> الأداء قد يختلف بين المهام</li>
+                        <li><strong>التحسين:</strong> مجال مفتوح للتطوير</li>
+                    </ul>
+                </div>
+
+                <div class="concept-box">
+                    <h4>🔄 تطورات LoRA الحديثة</h4>
+                    
+                    <h5>1. AdaLoRA</h5>
+                    <p>تكيف تلقائي لتوزيع المعاملات حسب أهمية كل طبقة</p>
+                    
+                    <h5>2. QLoRA</h5>
+                    <p>دمج LoRA مع التكميم لتوفير ذاكرة أكبر</p>
+                    
+                    <h5>3. DoRA</h5>
+                    <p>تحسين LoRA من خلال فصل الاتجاه والحجم</p>
+                    
+                    <h5>4. LoRA+</h5>
+                    <p>تحسين معدلات التعلم المختلفة لمصفوفات A و B</p>
+                </div>
+
+                <div class="table-container">
+                    <h4>📊 مقارنة شاملة لتقنيات التكيف</h4>
+                    <table>
+                        <tr>
+                            <th>التقنية</th>
+                            <th>المعاملات</th>
+                            <th>الذاكرة</th>
+                            <th>السرعة</th>
+                            <th>الأداء</th>
+                            <th>سهولة الاستخدام</th>
+                        </tr>
+                        <tr>
+                            <td>Full Fine-tuning</td>
+                            <td>100%</td>
+                            <td>عالية جداً</td>
+                            <td>بطيئة</td>
+                            <td>ممتازة</td>
+                            <td>بسيطة</td>
+                        </tr>
+                        <tr style="background: #e8f4fd;">
+                            <td><strong>LoRA</strong></td>
+                            <td>0.1-1%</td>
+                            <td>منخفضة</td>
+                            <td>سريعة</td>
+                            <td>ممتازة</td>
+                            <td>متوسطة</td>
+                        </tr>
+                        <tr>
+                            <td>Prefix Tuning</td>
+                            <td>0.01-0.1%</td>
+                            <td>منخفضة</td>
+                            <td>سريعة</td>
+                            <td>جيدة</td>
+                            <td>معقدة</td>
+                        </tr>
+                        <tr>
+                            <td>Prompt Tuning</td>
+                            <td>< 0.01%</td>
+                            <td>منخفضة جداً</td>
+                            <td>سريعة جداً</td>
+                            <td>متوسطة</td>
+                            <td>بسيطة</td>
+                        </tr>
+                        <tr>
+                            <td>AdaLoRA</td>
+                            <td>0.05-0.5%</td>
+                            <td>منخفضة</td>
+                            <td>سريعة</td>
+                            <td>ممتازة</td>
+                            <td>معقدة</td>
+                        </tr>
+                    </table>
+                </div>
+            </div>
+        </section>
+
+        <!-- Project Architecture Section -->
+        <section id="project-architecture">
+            <h2>3️⃣ بنية المشروع والتصميم المعماري</h2>
+            
+            <div class="deep-dive">
+                <h4>🏗️ فلسفة التصميم المعماري</h4>
+                <p>
+                    تم تصميم المشروع وفقاً لمبادئ الهندسة البرمجية الحديثة لضمان المرونة والقابلية للصيانة والتوسع:
+                </p>
+                <ul>
+                    <li><strong>الفصل بين الاهتمامات (Separation of Concerns):</strong> كل ملف له مسؤولية محددة</li>
+                    <li><strong>قابلية إعادة الاستخدام (Reusability):</strong> مكونات قابلة للاستخدام في مشاريع أخرى</li>
+                    <li><strong>القابلية للاختبار (Testability):</strong> بنية تسمح بالاختبار المنفصل لكل مكون</li>
+                    <li><strong>التوثيق الذاتي (Self-Documenting):</strong> كود واضح مع تعليقات شاملة</li>
+                </ul>
+            </div>
+
+            <div class="file-structure">
+                <h4>📁 هيكل الملفات التفصيلي</h4>
+                <pre>
+train/                                 # المجلد الجذر للمشروع
+├── .cursorrules                       # قواعد وإعدادات بيئة التطوير
+├── requirements.txt                   # متطلبات Python المفصلة
+│
+├── config.py                         # 🔧 مركز التحكم الرئيسي
+├── utils.py                          # 🛠️ الأدوات والدوال المساعدة
+│
+├── download_model.py                 # 📥 نظام تنزيل وإدارة النماذج
+├── prepare_data.py                   # 📊 معالجة وإعداد البيانات
+├── train_model.py                    # 🎯 محرك التدريب الرئيسي
+├── test_model.py                     # 🧪 نظام الاختبار والتقييم
+│
+├── run_all.py                        # 🚀 منسق العمليات الشامل
+├── start.bat                         # ⚡ مشغل Windows
+├── start.sh                          # ⚡ مشغل Linux/macOS
+│
+├── README.md                         # 📖 الدليل الشامل
+├── detailed_report.html              # 📋 هذا التقرير
+│
+├── data/                             # 📂 مخزن البيانات
+│   ├── processed_dataset/            # البيانات المعالجة والجاهزة
+│   │   ├── train/                   # بيانات التدريب
+│   │   └── validation/              # بيانات التحقق
+│   └── dataset_info.json            # معلومات وتوصيف البيانات
+│
+├── models/                           # 🤖 مخزن النماذج
+│   ├── final_model/                 # النموذج النهائي المدرب
+│   │   ├── adapter_config.json      # إعدادات LoRA
+│   │   ├── adapter_model.bin        # أوزان LoRA
+│   │   └── training_info.json       # معلومات التدريب
+│   └── checkpoints/                 # نقاط الحفظ أثناء التدريب
+│       ├── checkpoint-500/
+│       ├── checkpoint-1000/
+│       └── ...
+│
+└── logs/                            # 📜 السجلات والتقارير
+    ├── training_logs/               # سجلات التدريب
+    ├── test_results/                # نتائج الاختبارات
+    └── system_monitoring/           # مراقبة الأداء
+                </pre>
+            </div>
+
+            <div class="concept-box">
+                <h4>🔗 العلاقات والتبعيات بين المكونات</h4>
+                
+                <div class="flowchart">
+                    <h5>🔄 مخطط تدفق العمليات</h5>
+                    <div style="font-family: monospace; text-align: left; direction: ltr;">
+                        <pre>
+    ┌─────────────┐
+    │ config.py   │ ←─── مركز الإعدادات (يستخدمه الجميع)
+    └─────────────┘
+           ↓
+    ┌─────────────┐     ┌─────────────┐     ┌─────────────┐
+    │download_    │ →   │ prepare_    │ →   │ train_      │
+    │model.py     │     │ data.py     │     │ model.py    │
+    └─────────────┘     └─────────────┘     └─────────────┘
+           ↓                    ↓                    ↓
+    ┌─────────────┐     ┌─────────────┐     ┌─────────────┐
+    │ models/     │     │ data/       │     │ models/     │
+    │ (base)      │     │ processed/  │     │ final/      │
+    └─────────────┘     └─────────────┘     └─────────────┘
+                                                   ↓
+                                           ┌─────────────┐
+                                           │ test_       │
+                                           │ model.py    │
+                                           └─────────────┘
+                                                   ↓
+                                           ┌─────────────┐
+                                           │ logs/       │
+                                           │ results/    │
+                                           └─────────────┘
+        
+    جميع المكونات تستخدم utils.py للدوال المساعدة
+                        </pre>
+                    </div>
+                </div>
+            </div>
+
+            <div class="table-container">
+                <h4>📊 تحليل المسؤوليات لكل مكون</h4>
+                <table>
+                    <tr>
+                        <th>المكون</th>
+                        <th>المسؤولية الأساسية</th>
+                        <th>المدخلات</th>
+                        <th>المخرجات</th>
+                        <th>التبعيات</th>
+                    </tr>
+                    <tr>
+                        <td><strong>config.py</strong></td>
+                        <td>إدارة الإعدادات والمعاملات</td>
+                        <td>لا يوجد</td>
+                        <td>كائن الإعدادات</td>
+                        <td>torch, pathlib</td>
+                    </tr>
+                    <tr>
+                        <td><strong>download_model.py</strong></td>
+                        <td>تنزيل وإعداد النماذج</td>
+                        <td>اسم النموذج</td>
+                        <td>نموذج جاهز للاستخدام</td>
+                        <td>ollama, config</td>
+                    </tr>
+                    <tr>
+                        <td><strong>prepare_data.py</strong></td>
+                        <td>معالجة وترميز البيانات</td>
+                        <td>نصوص خام</td>
+                        <td>بيانات مرمزة</td>
+                        <td>transformers, datasets</td>
+                    </tr>
+                    <tr>
+                        <td><strong>train_model.py</strong></td>
+                        <td>تدريب النموذج بـ LoRA</td>
+                        <td>نموذج + بيانات</td>
+                        <td>نموذج مدرب</td>
+                        <td>peft, transformers</td>
+                    </tr>
+                    <tr>
+                        <td><strong>test_model.py</strong></td>
+                        <td>اختبار وتقييم الأداء</td>
+                        <td>نموذج مدرب</td>
+                        <td>نتائج التقييم</td>
+                        <td>جميع المكونات</td>
+                    </tr>
+                    <tr>
+                        <td><strong>utils.py</strong></td>
+                        <td>دوال مساعدة عامة</td>
+                        <td>متنوعة</td>
+                        <td>خدمات مساعدة</td>
+                        <td>psutil, matplotlib</td>
+                    </tr>
+                    <tr>
+                        <td><strong>run_all.py</strong></td>
+                        <td>تنسيق العمليات الكاملة</td>
+                        <td>تفضيلات المستخدم</td>
+                        <td>مشروع مكتمل</td>
+                        <td>جميع المكونات</td>
+                    </tr>
+                </table>
+            </div>
+
+            <div class="deep-dive">
+                <h4>🔧 نمط التصميم المستخدم</h4>
+                
+                <h5>1. نمط الطبقات (Layered Architecture)</h5>
+                <div class="explanation-box">
+                    <p><strong>طبقة التكوين:</strong> config.py يوفر إعدادات موحدة</p>
+                    <p><strong>طبقة الخدمات:</strong> utils.py يقدم خدمات مساعدة</p>
+                    <p><strong>طبقة العمليات:</strong> ملفات العمليات الأساسية</p>
+                    <p><strong>طبقة التنسيق:</strong> run_all.py يدير التدفق الكامل</p>
+                </div>
+
+                <h5>2. نمط المصنع (Factory Pattern)</h5>
+                <div class="explanation-box">
+                    <p>TrainingConfig يعمل كمصنع لإنشاء الإعدادات المناسبة لكل مكون</p>
+                </div>
+
+                <h5>3. نمط الاستراتيجية (Strategy Pattern)</h5>
+                <div class="explanation-box">
+                    <p>إمكانية تبديل استراتيجيات التدريب والتقييم دون تعديل الكود الأساسي</p>
+                </div>
+            </div>
+
+            <div class="warning-box">
+                <h4>⚡ اعتبارات الأداء والكفاءة</h4>
+                
+                <h5>إدارة الذاكرة</h5>
+                <ul>
+                    <li><strong>التحميل الذكي:</strong> تحميل النماذج عند الحاجة فقط</li>
+                    <li><strong>التنظيف التلقائي:</strong> تحرير الذاكرة بعد كل عملية</li>
+                    <li><strong>التحكم في حجم الدفعات:</strong> قابل للتخصيص حسب الموارد المتاحة</li>
+                </ul>
+
+                <h5>التوازي والأتمتة</h5>
+                <ul>
+                    <li><strong>معالجة البيانات المتوازية:</strong> استخدام عدة خيوط للمعالجة</li>
+                    <li><strong>التدريب المتدرج:</strong> حفظ نقاط تفتيش منتظمة</li>
+                    <li><strong>المراقبة المستمرة:</strong> تتبع استخدام الموارد</li>
+                </ul>
+            </div>
+
+            <div class="info-box">
+                <h4>🛡️ آليات الأمان والموثوقية</h4>
+                
+                <h5>التعامل مع الأخطاء</h5>
+                <ul>
+                    <li><strong>Try-Catch شامل:</strong> معالجة جميع الاستثناءات المحتملة</li>
+                    <li><strong>التحقق من المتطلبات:</strong> فحص النظام قبل البدء</li>
+                    <li><strong>الإنهاء الآمن:</strong> حفظ الحالة عند الإيقاف</li>
+                </ul>
+
+                <h5>التسجيل والمراقبة</h5>
+                <ul>
+                    <li><strong>سجلات شاملة:</strong> تسجيل جميع العمليات المهمة</li>
+                    <li><strong>نقاط التفتيش:</strong> حفظ التقدم بانتظام</li>
+                    <li><strong>تقارير الحالة:</strong> معلومات مفصلة عن كل مرحلة</li>
+                </ul>
+            </div>
+
+            <div class="concept-box">
+                <h4>🔄 قابلية التوسع والتطوير</h4>
+                
+                <h5>التوسعات المستقبلية المخططة</h5>
+                <ul>
+                    <li><strong>دعم نماذج إضافية:</strong> إضافة نماذج LLaMA, Mistral</li>
+                    <li><strong>تقنيات تكيف متقدمة:</strong> دعم AdaLoRA, QLoRA</li>
+                    <li><strong>واجهة ويب:</strong> إضافة واجهة مستخدم جرافيكية</li>
+                    <li><strong>التوزيع المتعدد:</strong> تدريب على عدة GPUs</li>
+                    <li><strong>التكامل السحابي:</strong> دعم AWS, GCP, Azure</li>
+                </ul>
+
+                <h5>نقاط التوسع المُعدة مسبقاً</h5>
+                <ul>
+                    <li><strong>ModelLoader:</strong> إضافة محملات نماذج جديدة</li>
+                    <li><strong>DataProcessor:</strong> إضافة معالجات بيانات مخصصة</li>
+                    <li><strong>TrainingStrategy:</strong> إضافة استراتيجيات تدريب جديدة</li>
+                    <li><strong>EvaluationMetrics:</strong> إضافة مقاييس تقييم متقدمة</li>
+                </ul>
+            </div>
+        </section>
+
+        <!-- Configuration Analysis Section -->
+        <section id="configuration-analysis">
+            <h2>4️⃣ تحليل نظام الإعدادات</h2>
+            
+            <div class="deep-dive">
+                <h4>📊 ملف config.py - المحور الرئيسي للمشروع</h4>
+                <p>
+                    يُعتبر ملف config.py القلب النابض للمشروع، حيث يحتوي على جميع المعاملات والإعدادات 
+                    اللازمة لتشغيل النظام. تم تصميمه ليكون مرناً وقابلاً للتخصيص مع ضمان الاتساق عبر جميع المكونات.
+                </p>
+            </div>
+
+            <div class="code-block">
+                <h5>🏗️ بنية الفئة الأساسية TrainingConfig</h5>
+                <pre><code>class TrainingConfig:
+    """
+    فئة إعدادات التدريب - تحتوي على جميع المعاملات المطلوبة
+    Training Configuration Class - Contains all required parameters
+    """</code></pre>
+            </div>
+
+            <div class="concept-box">
+                <h4>🎯 فلسفة التصميم للإعدادات</h4>
+                
+                <h5>1. مبدأ الفصل بالاهتمامات</h5>
+                <p>
+                    الإعدادات مقسمة إلى مجموعات منطقية واضحة:
+                </p>
+                <ul>
+                    <li><strong>إعدادات النموذج:</strong> معلومات النموذج الأساسية</li>
+                    <li><strong>إعدادات البيانات:</strong> معاملات معالجة البيانات</li>
+                    <li><strong>إعدادات التدريب:</strong> معاملات عملية التدريب</li>
+                    <li><strong>إعدادات LoRA:</strong> معاملات التكيف منخفض الرتبة</li>
+                    <li><strong>إعدادات النظام:</strong> تكوين الموارد الحاسوبية</li>
+                </ul>
+
+                <h5>2. القيم الافتراضية الذكية</h5>
+                <p>
+                    كل معامل له قيمة افتراضية مُحسَّنة بناءً على:
+                </p>
+                <ul>
+                    <li>البحوث العلمية الحديثة</li>
+                    <li>أفضل الممارسات في المجال</li>
+                    <li>التوازن بين الأداء والكفاءة</li>
+                    <li>التوافق مع الأجهزة المتوسطة</li>
+                </ul>
+            </div>
+
+            <div class="table-container">
+                <h4>⚙️ تحليل المعاملات الأساسية</h4>
+                <table>
+                    <tr>
+                        <th>المعامل</th>
+                        <th>القيمة الافتراضية</th>
+                        <th>السبب العلمي</th>
+                        <th>التأثير على الأداء</th>
+                    </tr>
+                    <tr>
+                        <td><strong>MODEL_NAME</strong></td>
+                        <td>"gemma3:270m"</td>
+                        <td>حجم متوازن للتجريب والتعلم</td>
+                        <td>سرعة عالية، موارد محدودة</td>
+                    </tr>
+                    <tr>
+                        <td><strong>BATCH_SIZE</strong></td>
+                        <td>4</td>
+                        <td>توازن بين الذاكرة واستقرار التدريب</td>
+                        <td>استهلاك ذاكرة معتدل</td>
+                    </tr>
+                    <tr>
+                        <td><strong>MAX_LENGTH</strong></td>
+                        <td>512</td>
+                        <td>كافٍ لمعظم المهام، فعال حاسوبياً</td>
+                        <td>متوازن O(n²) في attention</td>
+                    </tr>
+                    <tr>
+                        <td><strong>LEARNING_RATE</strong></td>
+                        <td>5e-5</td>
+                        <td>معدل مُثبت علمياً للتدريب المستقر</td>
+                        <td>تقارب سريع ومستقر</td>
+                    </tr>
+                    <tr>
+                        <td><strong>LORA_RANK</strong></td>
+                        <td>16</td>
+                        <td>توازن مثالي بين الكفاءة والقدرة التعبيرية</td>
+                        <td>99%+ توفير في المعاملات</td>
+                    </tr>
+                </table>
+            </div>
+
+            <div class="mathematical-formula">
+                <h4>📐 الحسابات التلقائية في الإعدادات</h4>
+                
+                <p><strong>تحديد الجهاز التلقائي:</strong></p>
+                <code>DEVICE = "cuda" if torch.cuda.is_available() else "cpu"</code>
+                
+                <p><strong>عدد العمليات المتوازية:</strong></p>
+                <code>NUM_WORKERS = 2 if os.cpu_count() >= 4 else 0</code>
+                
+                <p><strong>الدقة المختلطة:</strong></p>
+                <code>USE_MIXED_PRECISION = True (تلقائياً مع CUDA)</code>
+            </div>
+
+            <div class="deep-dive">
+                <h4>🏗️ نمط التصميم Class Methods</h4>
+                
+                <h5>create_directories()</h5>
+                <div class="explanation-box">
+                    <p><strong>الهدف:</strong> إنشاء هيكل المجلدات المطلوب تلقائياً</p>
+                    <p><strong>الميزة:</strong> يضمن عدم وجود أخطاء "المجلد غير موجود"</p>
+                    <div class="code-block">
+<pre>@classmethod
+def create_directories(cls) -> None:
+    directories = [cls.DATA_DIR, cls.MODELS_DIR, cls.LOGS_DIR, cls.CHECKPOINTS_DIR]
+    for directory in directories:
+        directory.mkdir(parents=True, exist_ok=True)</pre>
+                    </div>
+                </div>
+
+                <h5>get_model_info() و get_training_info()</h5>
+                <div class="explanation-box">
+                    <p><strong>الهدف:</strong> توفير واجهات منظمة للوصول للمعلومات</p>
+                    <p><strong>الميزة:</strong> تجميع المعلومات المترابطة في مكان واحد</p>
+                </div>
+
+                <h5>print_config()</h5>
+                <div class="explanation-box">
+                    <p><strong>الهدف:</strong> عرض ملخص للإعدادات الحالية</p>
+                    <p><strong>الميزة:</strong> تساعد في التحقق من الإعدادات قبل التدريب</p>
+                </div>
+            </div>
+
+            <div class="info-box">
+                <h4>🔧 إعدادات LoRA المتقدمة</h4>
+                
+                <div class="table-container">
+                    <table>
+                        <tr>
+                            <th>المعامل</th>
+                            <th>القيمة</th>
+                            <th>التأثير على النتائج</th>
+                            <th>نصائح التحسين</th>
+                        </tr>
+                        <tr>
+                            <td><strong>LORA_RANK</strong></td>
+                            <td>16</td>
+                            <td>يحدد السعة التعبيرية</td>
+                            <td>8-64 حسب تعقيد المهمة</td>
+                        </tr>
+                        <tr>
+                            <td><strong>LORA_ALPHA</strong></td>
+                            <td>32</td>
+                            <td>يتحكم في قوة التكيف</td>
+                            <td>عادة 2× LORA_RANK</td>
+                        </tr>
+                        <tr>
+                            <td><strong>LORA_DROPOUT</strong></td>
+                            <td>0.1</td>
+                            <td>يمنع التدريب المفرط</td>
+                            <td>0.05-0.3 حسب حجم البيانات</td>
+                        </tr>
+                        <tr>
+                            <td><strong>TARGET_MODULES</strong></td>
+                            <td>["q_proj", "v_proj", "k_proj", "o_proj"]</td>
+                            <td>يحدد الطبقات المُكيَّفة</td>
+                            <td>attention layers أولوية عالية</td>
+                        </tr>
+                    </table>
+                </div>
+            </div>
+
+            <div class="warning-box">
+                <h4>⚠️ اعتبارات مهمة في الإعدادات</h4>
+                
+                <h5>إدارة الذاكرة</h5>
+                <ul>
+                    <li><strong>BATCH_SIZE:</strong> قلل إذا واجهت OOM errors</li>
+                    <li><strong>MAX_LENGTH:</strong> تأثير تربيعي على استهلاك الذاكرة</li>
+                    <li><strong>USE_MIXED_PRECISION:</strong> توفر 50% من الذاكرة</li>
+                </ul>
+
+                <h5>جودة التدريب</h5>
+                <ul>
+                    <li><strong>LEARNING_RATE:</strong> أعلى من المعتاد قد يسبب عدم استقرار</li>
+                    <li><strong>NUM_EPOCHS:</strong> قليل جداً = underfitting، كثير = overfitting</li>
+                    <li><strong>WARMUP_STEPS:</strong> مهم لاستقرار التدريب في البداية</li>
+                </ul>
+            </div>
+
+            <div class="concept-box">
+                <h4>🎨 تخصيص الإعدادات للمهام المختلفة</h4>
+                
+                <h5>للمهام البسيطة (مثل التصنيف)</h5>
+                <div class="code-block">
+<pre>LORA_RANK = 8
+LORA_ALPHA = 16
+NUM_EPOCHS = 2
+LEARNING_RATE = 1e-4</pre>
+                </div>
+
+                <h5>للمهام المعقدة (مثل التوليد الإبداعي)</h5>
+                <div class="code-block">
+<pre>LORA_RANK = 64
+LORA_ALPHA = 128
+NUM_EPOCHS = 5
+LEARNING_RATE = 3e-5</pre>
+                </div>
+
+                <h5>للأجهزة المحدودة</h5>
+                <div class="code-block">
+<pre>BATCH_SIZE = 1
+MAX_LENGTH = 256
+USE_MIXED_PRECISION = True
+LORA_RANK = 8</pre>
+                </div>
+            </div>
+        </section>
+
+        <!-- Model Download Section -->
+        <section id="model-download">
+            <h2>5️⃣ نظام تنزيل وإدارة النماذج</h2>
+            
+            <div class="deep-dive">
+                <h4>📥 فلسفة نظام إدارة النماذج</h4>
+                <p>
+                    يُعد نظام تنزيل وإدارة النماذج من أهم مكونات المشروع، حيث يوفر واجهة موحدة للتفاعل 
+                    مع النماذج اللغوية الكبيرة. تم تصميمه ليكون:
+                </p>
+                <ul>
+                    <li><strong>آمناً:</strong> التحقق من صحة النماذج قبل الاستخدام</li>
+                    <li><strong>كفؤاً:</strong> تجنب التنزيل المتكرر للنماذج الموجودة</li>
+                    <li><strong>مرناً:</strong> دعم مصادر متعددة للنماذج</li>
+                    <li><strong>موثوقاً:</strong> معالجة شاملة للأخطاء والاستثناءات</li>
+                </ul>
+            </div>
+
+            <div class="concept-box">
+                <h4>🔗 تكامل Ollama مع النظام</h4>
+                
+                <h5>ما هو Ollama؟</h5>
+                <div class="explanation-box">
+                    <p>
+                        <strong>Ollama</strong> هو أداة مفتوحة المصدر تسمح بتشغيل النماذج اللغوية الكبيرة محلياً 
+                        على جهازك الشخصي. يوفر:
+                    </p>
+                    <ul>
+                        <li><strong>إدارة النماذج:</strong> تنزيل وتحديث وحذف النماذج</li>
+                        <li><strong>API بسيط:</strong> واجهة برمجية سهلة الاستخدام</li>
+                        <li><strong>الأمان:</strong> تشغيل محلي بدون إرسال البيانات للخارج</li>
+                        <li><strong>الكفاءة:</strong> تحسين استخدام الموارد المحلية</li>
+                    </ul>
+                </div>
+
+                <h5>مزايا استخدام Ollama في المشروع</h5>
+                <ul>
+                    <li><strong>الخصوصية:</strong> جميع العمليات تتم محلياً</li>
+                    <li><strong>عدم الاعتماد على الإنترنت:</strong> بعد التنزيل الأولي</li>
+                    <li><strong>السرعة:</strong> لا توجد تأخيرات شبكة</li>
+                    <li><strong>التحكم الكامل:</strong> في النموذج والبيانات</li>
+                </ul>
+            </div>
+
+            <div class="flowchart">
+                <h4>🔄 مراحل نظام تنزيل النماذج</h4>
+                <div style="font-family: monospace; text-align: left; direction: ltr;">
+                    <pre>
+    البداية
+       ↓
+┌─────────────────────┐
+│ فحص تثبيت Ollama    │ ← check_ollama_installation()
+└─────────────────────┘
+       ↓
+   مثبت؟ ──→ لا ──→ ┌─────────────────────┐
+       │              │ تثبيت Ollama       │ ← install_ollama_windows()
+      نعم             └─────────────────────┘
+       ↓                       ↓
+┌─────────────────────┐       ↓
+│ فحص النماذج        │ ←─────┘
+│ الموجودة            │ ← check existing models
+└─────────────────────┘
+       ↓
+   موجود؟ ──→ نعم ──→ ┌─────────────────────┐
+       │                │ تجاهل التنزيل      │
+       لا               └─────────────────────┘
+       ↓                       ↓
+┌─────────────────────┐       ↓
+│ تنزيل النموذج       │       ↓
+│                     │ ← download_gemma_model()
+└─────────────────────┘       ↓
+       ↓                       ↓
+┌─────────────────────┐       ↓
+│ اختبار النموذج      │ ←─────┘
+│                     │ ← test_model()
+└─────────────────────┘
+       ↓
+┌─────────────────────┐
+│ عرض معلومات         │ ← get_model_info()
+│ النموذج             │
+└─────────────────────┘
+       ↓
+     النهاية
+                    </pre>
+                </div>
+            </div>
+
+            <div class="deep-dive">
+                <h4>🔍 تحليل دالة التحقق من Ollama</h4>
+                
+                <div class="code-block">
+                    <h5>💻 الكود المصدري للدالة</h5>
+                    <pre><code>def check_ollama_installation() -> bool:
+    """
+    التحقق من تثبيت Ollama
+    Check if Ollama is installed
+    """
+    try:
+        result = subprocess.run(
+            ["ollama", "--version"], 
+            capture_output=True, 
+            text=True,
+            timeout=10
+        )
+        if result.returncode == 0:
+            print("✅ Ollama مثبت بنجاح")
+            return True
+        else:
+            return False
+    except (subprocess.TimeoutExpired, FileNotFoundError):
+        print("❌ Ollama غير مثبت")
+        return False</code></pre>
+                </div>
+
+                <div class="explanation-box">
+                    <h5>🧠 التحليل التقني للدالة</h5>
+                    <p><strong>المدخلات:</strong> لا يوجد</p>
+                    <p><strong>المخرجات:</strong> قيمة منطقية (True/False)</p>
+                    <p><strong>الآلية:</strong></p>
+                    <ol>
+                        <li><strong>تنفيذ الأمر:</strong> subprocess.run() ينفذ أمر "ollama --version"</li>
+                        <li><strong>capture_output=True:</strong> التقاط الإخراج بدلاً من طباعته</li>
+                        <li><strong>timeout=10:</strong> انتظار أقصى 10 ثوانٍ للاستجابة</li>
+                        <li><strong>التحقق من returncode:</strong> 0 يعني النجاح</li>
+                        <li><strong>معالجة الاستثناءات:</strong> التعامل مع الأخطاء المحتملة</li>
+                    </ol>
+                </div>
+
+                <div class="warning-box">
+                    <h5>⚠️ الاستثناءات المُعالجة</h5>
+                    <ul>
+                        <li><strong>FileNotFoundError:</strong> عندما لا يكون ollama مثبتاً</li>
+                        <li><strong>TimeoutExpired:</strong> عندما لا يستجيب النظام في الوقت المحدد</li>
+                        <li><strong>PermissionError:</strong> مشاكل الصلاحيات (ضمنياً)</li>
+                    </ul>
+                </div>
+            </div>
+
+            <div class="deep-dive">
+                <h4>📥 آلية تنزيل النماذج</h4>
+                
+                <div class="code-block">
+                    <h5>🔧 دالة download_gemma_model()</h5>
+                    <pre><code>def download_gemma_model(model_name: str = TrainingConfig.MODEL_NAME) -> bool:
+    """
+    تنزيل نموذج Gemma
+    Download Gemma model
+    """
+    try:
+        # التحقق من وجود النموذج مسبقاً
+        models = ollama.list()
+        existing_models = [model['name'] for model in models['models']]
+        
+        if model_name in existing_models:
+            print(f"✅ النموذج {model_name} موجود مسبقاً")
+            return True
+        
+        # تنزيل النموذج
+        result = subprocess.run(
+            ["ollama", "pull", model_name],
+            capture_output=True,
+            text=True
+        )
+        
+        return result.returncode == 0
+    except Exception as e:
+        print(f"❌ خطأ في تنزيل النموذج: {e}")
+        return False</code></pre>
+                </div>
+
+                <div class="concept-box">
+                    <h5>🎯 استراتيجية التحسين في التنزيل</h5>
+                    
+                    <h6>1. التحقق المسبق (Pre-Check)</h6>
+                    <p>
+                        قبل محاولة التنزيل، يتحقق النظام من وجود النموذج محلياً باستخدام:
+                    </p>
+                    <div class="code-block">
+                        <code>models = ollama.list()</code>
+                    </div>
+                    <p>هذا يوفر:</p>
+                    <ul>
+                        <li>الوقت (تجنب التنزيل غير الضروري)</li>
+                        <li>النطاق الترددي</li>
+                        <li>مساحة التخزين</li>
+                    </ul>
+
+                    <h6>2. التنزيل الذكي</h6>
+                    <p>
+                        استخدام ollama pull بدلاً من التنزيل المباشر يوفر:
+                    </p>
+                    <ul>
+                        <li><strong>إدارة التبعيات:</strong> تنزيل جميع الملفات المطلوبة</li>
+                        <li><strong>التحقق من التكامل:</strong> التأكد من سلامة النموذج</li>
+                        <li><strong>إدارة الذاكرة:</strong> تحسين استخدام الموارد</li>
+                        <li><strong>معالجة الأخطاء:</strong> إعادة المحاولة التلقائية</li>
+                    </ul>
+                </div>
+
+                <div class="mathematical-formula">
+                    <h5>📊 تحليل كفاءة التنزيل</h5>
+                    
+                    <p><strong>وقت التنزيل المقدر:</strong></p>
+                    <code>T_download = Model_Size / Bandwidth + Processing_Time</code>
+                    
+                    <p><strong>لنموذج Gemma 270M:</strong></p>
+                    <ul style="text-align: right; list-style: none;">
+                        <li>حجم النموذج: ~540 MB</li>
+                        <li>سرعة الإنترنت العادية: 10 Mbps</li>
+                        <li>وقت التنزيل المتوقع: ~7-10 دقائق</li>
+                        <li>وقت المعالجة: ~1-2 دقائق</li>
+                    </ul>
+                </div>
+            </div>
+
+            <div class="info-box">
+                <h4>🧪 نظام اختبار النماذج</h4>
+                
+                <h5>أهمية اختبار النموذج بعد التنزيل</h5>
+                <p>
+                    اختبار النموذج فور تنزيله ضروري للتأكد من:
+                </p>
+                <ul>
+                    <li><strong>سلامة التنزيل:</strong> عدم وجود فساد في الملفات</li>
+                    <li><strong>التوافق:</strong> عمل النموذج مع النظام الحالي</li>
+                    <li><strong>الأداء الأساسي:</strong> قدرة النموذج على الاستجابة</li>
+                    <li><strong>التكوين الصحيح:</strong> إعداد المسارات والمتغيرات</li>
+                </ul>
+
+                <div class="code-block">
+                    <h5>🔬 مثال على اختبار بسيط</h5>
+                    <pre><code>def test_model(model_name: str = TrainingConfig.MODEL_NAME) -> bool:
+    """اختبار النموذج للتأكد من عمله"""
+    try:
+        test_prompt = "مرحبا، كيف حالك؟"
+        response = ollama.chat(model=model_name, messages=[
+            {'role': 'user', 'content': test_prompt}
+        ])
+        
+        if response and 'message' in response:
+            print("✅ النموذج يعمل بشكل صحيح")
+            return True
+        else:
+            print("❌ النموذج لا يستجيب")
+            return False
+    except Exception as e:
+        print(f"❌ خطأ في اختبار النموذج: {e}")
+        return False</code></pre>
+                </div>
+            </div>
+
+            <div class="table-container">
+                <h4>📊 مقارنة أحجام النماذج ومتطلباتها</h4>
+                <table>
+                    <tr>
+                        <th>النموذج</th>
+                        <th>الحجم على القرص</th>
+                        <th>ذاكرة التشغيل</th>
+                        <th>وقت التنزيل</th>
+                        <th>الاستخدام المثالي</th>
+                    </tr>
+                    <tr style="background: #e8f4fd;">
+                        <td><strong>gemma3:270m</strong></td>
+                        <td>~540 MB</td>
+                        <td>~1 GB</td>
+                        <td>5-10 دقائق</td>
+                        <td>التجريب والتعلم</td>
+                    </tr>
+                    <tr>
+                        <td>gemma2:2b</td>
+                        <td>~1.6 GB</td>
+                        <td>~3 GB</td>
+                        <td>15-25 دقيقة</td>
+                        <td>التطبيقات المتوسطة</td>
+                    </tr>
+                    <tr>
+                        <td>gemma2:9b</td>
+                        <td>~5.4 GB</td>
+                        <td>~10 GB</td>
+                        <td>45-90 دقيقة</td>
+                        <td>التطبيقات المتقدمة</td>
+                    </tr>
+                    <tr>
+                        <td>gemma2:27b</td>
+                        <td>~16 GB</td>
+                        <td>~32 GB</td>
+                        <td>2-4 ساعات</td>
+                        <td>الإنتاج المتقدم</td>
+                    </tr>
+                </table>
+            </div>
+
+            <div class="warning-box">
+                <h4>⚠️ تحديات شائعة في تنزيل النماذج</h4>
+                
+                <h5>1. مشاكل الشبكة</h5>
+                <ul>
+                    <li><strong>انقطاع الاتصال:</strong> إعادة المحاولة التلقائية</li>
+                    <li><strong>بطء السرعة:</strong> إظهار شريط التقدم</li>
+                    <li><strong>فشل DNS:</strong> استخدام خوادم بديلة</li>
+                </ul>
+
+                <h5>2. مشاكل النظام</h5>
+                <ul>
+                    <li><strong>نفاد المساحة:</strong> فحص المساحة المتاحة مسبقاً</li>
+                    <li><strong>مشاكل الصلاحيات:</strong> تشغيل بصلاحيات إدارية</li>
+                    <li><strong>تعارض الإصدارات:</strong> تحديث Ollama</li>
+                </ul>
+
+                <h5>3. مشاكل النموذج</h5>
+                <ul>
+                    <li><strong>فساد الملفات:</strong> إعادة التنزيل</li>
+                    <li><strong>عدم التوافق:</strong> التحقق من الإصدار</li>
+                    <li><strong>ذاكرة غير كافية:</strong> استخدام نموذج أصغر</li>
+                </ul>
+            </div>
+
+            <div class="concept-box">
+                <h4>🔄 إدارة دورة حياة النموذج</h4>
+                
+                <div class="flowchart">
+                    <h5>🔄 مراحل دورة حياة النموذج</h5>
+                    <div style="font-family: monospace; text-align: left; direction: ltr;">
+                        <pre>
+    ┌─────────────┐
+    │   تنزيل     │ → النموذج الأساسي (Base Model)
+    └─────────────┘
+           ↓
+    ┌─────────────┐
+    │   تحميل     │ → في الذاكرة للاستخدام
+    └─────────────┘
+           ↓
+    ┌─────────────┐
+    │  تكيف       │ → تطبيق LoRA للتخصص
+    │  (LoRA)     │
+    └─────────────┘
+           ↓
+    ┌─────────────┐
+    │   تدريب     │ → على البيانات المخصصة
+    └─────────────┘
+           ↓
+    ┌─────────────┐
+    │   حفظ       │ → النموذج المدرب
+    └─────────────┘
+           ↓
+    ┌─────────────┐
+    │  اختبار     │ → تقييم الأداء
+    └─────────────┘
+           ↓
+    ┌─────────────┐
+    │  نشر        │ → للاستخدام النهائي
+    └─────────────┘
+                        </pre>
+                    </div>
+                </div>
+
+                <h5>مزايا هذا النهج</h5>
+                <ul>
+                    <li><strong>الفصل الواضح:</strong> كل مرحلة لها مسؤولية محددة</li>
+                    <li><strong>إمكانية الاستعادة:</strong> العودة لأي مرحلة سابقة</li>
+                    <li><strong>التحكم الدقيق:</strong> مراقبة كل خطوة</li>
+                    <li><strong>التحسين المستمر:</strong> تطوير كل مرحلة منفصلة</li>
+                </ul>
+            </div>
+
+            <div class="deep-dive">
+                <h4>🛠️ التحسينات المتقدمة لنظام التنزيل</h4>
+                
+                <h5>1. التنزيل المتوازي</h5>
+                <div class="explanation-box">
+                    <p>
+                        للنماذج الكبيرة، يمكن تقسيم عملية التنزيل إلى أجزاء متوازية لتسريع العملية:
+                    </p>
+                    <div class="code-block">
+<pre># مفهوم التنزيل المتوازي (للمستقبل)
+async def parallel_download(model_name: str, chunks: int = 4):
+    """تنزيل النموذج بأجزاء متوازية"""
+    tasks = []
+    for i in range(chunks):
+        task = download_chunk(model_name, i, chunks)
+        tasks.append(task)
+    
+    await asyncio.gather(*tasks)
+    return merge_chunks(model_name)</pre>
+                    </div>
+                </div>
+
+                <h5>2. التخزين المؤقت الذكي</h5>
+                <div class="explanation-box">
+                    <p>
+                        حفظ أجزاء من النموذج في ذاكرة تخزين مؤقت لتسريع الوصول:
+                    </p>
+                    <ul>
+                        <li><strong>Cache Layers:</strong> حفظ الطبقات الأكثر استخداماً</li>
+                        <li><strong>Smart Eviction:</strong> إزالة البيانات الأقل استخداماً</li>
+                        <li><strong>Compression:</strong> ضغط البيانات المؤقتة</li>
+                    </ul>
+                </div>
+
+                <h5>3. التحقق من التكامل</h5>
+                <div class="explanation-box">
+                    <p>
+                        التأكد من سلامة النموذج باستخدام checksums وتوقيعات رقمية:
+                    </p>
+                    <div class="code-block">
+<pre>import hashlib
+
+def verify_model_integrity(model_path: str, expected_hash: str) -> bool:
+    """التحقق من تكامل النموذج"""
+    actual_hash = hashlib.sha256()
+    with open(model_path, 'rb') as f:
+        for chunk in iter(lambda: f.read(4096), b""):
+            actual_hash.update(chunk)
+    
+    return actual_hash.hexdigest() == expected_hash</pre>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <!-- Data Preparation Section -->
+        <section id="data-preparation">
+            <h2>6️⃣ إعداد ومعالجة البيانات</h2>
+            
+            <div class="deep-dive">
+                <h4>📊 أهمية إعداد البيانات في تدريب النماذج اللغوية</h4>
+                <p>
+                    إعداد البيانات هو أساس نجاح أي مشروع تعلم آلي، وهو أكثر أهمية في النماذج اللغوية الكبيرة. 
+                    جودة البيانات تؤثر مباشرة على:
+                </p>
+                <ul>
+                    <li><strong>دقة النموذج:</strong> بيانات عالية الجودة = نتائج أفضل</li>
+                    <li><strong>سرعة التقارب:</strong> بيانات منظمة = تدريب أسرع</li>
+                    <li><strong>تعميم النموذج:</strong> تنوع البيانات = أداء أفضل على حالات جديدة</li>
+                    <li><strong>استقرار التدريب:</strong> بيانات متوازنة = تدريب مستقر</li>
+                </ul>
+            </div>
+
+            <div class="mathematical-formula">
+                <h4>📐 العلاقة الرياضية بين جودة البيانات والأداء</h4>
+                
+                <p><strong>معادلة تأثير جودة البيانات:</strong></p>
+                <code>Model_Performance = f(Data_Quality × Data_Quantity × Algorithm_Quality)</code>
+                
+                <p><strong>حيث:</strong></p>
+                <ul style="text-align: right; list-style: none;">
+                    <li><strong>Data_Quality:</strong> نسبة البيانات الصحيحة والمفيدة</li>
+                    <li><strong>Data_Quantity:</strong> كمية البيانات المتاحة</li>
+                    <li><strong>Algorithm_Quality:</strong> جودة خوارزمية التدريب</li>
+                </ul>
+
+                <p><strong>قانون تأثير البيانات الملوثة:</strong></p>
+                <code>Performance_Loss = α × Noise_Ratio²</code>
+                <p>حيث α معامل حساسية النموذج للضوضاء</p>
+            </div>
+
+            <div class="concept-box">
+                <h4>🏗️ فئة DataPreparator - محرك معالجة البيانات</h4>
+                
+                <div class="code-block">
+                    <h5>🎯 بنية الفئة الأساسية</h5>
+                    <pre><code>class DataPreparator:
+    """
+    فئة إعداد البيانات
+    Data Preparation Class
+    """
+    
+    def __init__(self, config: TrainingConfig):
+        self.config = config
+        self.tokenizer = None
+        self.raw_data = None
+        self.processed_data = None</code></pre>
+                </div>
+
+                <h5>المسؤوليات الرئيسية للفئة:</h5>
+                <ul>
+                    <li><strong>تحميل المرمز:</strong> إعداد tokenizer للنموذج</li>
+                    <li><strong>إنشاء البيانات:</strong> توليد أو تحميل البيانات التدريبية</li>
+                    <li><strong>الترميز:</strong> تحويل النص إلى أرقام</li>
+                    <li><strong>التقسيم:</strong> فصل بيانات التدريب والتحقق</li>
+                    <li><strong>الحفظ:</strong> تخزين البيانات المعدة</li>
+                </ul>
+            </div>
+
+            <div class="deep-dive">
+                <h4>🔤 نظام الترميز (Tokenization) المتقدم</h4>
+                
+                <h5>ما هو الترميز؟</h5>
+                <div class="explanation-box">
+                    <p>
+                        الترميز هو عملية تحويل النص الطبيعي إلى أرقام يمكن للنموذج فهمها. هذه العملية 
+                        تتضمن تقسيم النص إلى وحدات أصغر (tokens) وتخصيص رقم فريد لكل وحدة.
+                    </p>
+                </div>
+
+                <div class="flowchart">
+                    <h5>🔄 مراحل عملية الترميز</h5>
+                    <div style="font-family: monospace; text-align: left; direction: ltr;">
+                        <pre>
+    النص الأصلي
+         ↓
+    "ما هو الذكاء الاصطناعي؟"
+         ↓
+  ┌─────────────────┐
+  │   تقسيم النص    │ → ["ما", "هو", "الذكاء", "الاصطناعي", "؟"]
+  └─────────────────┘
+         ↓
+  ┌─────────────────┐
+  │ تحويل لرموز     │ → [1234, 5678, 9012, 3456, 7890]
+  └─────────────────┘
+         ↓
+  ┌─────────────────┐
+  │ إضافة رموز     │ → [BOS, 1234, 5678, 9012, 3456, 7890, EOS]
+  │ خاصة            │   
+  └─────────────────┘
+         ↓
+  ┌─────────────────┐
+  │ حشو للطول       │ → [BOS, 1234, 5678, ..., PAD, PAD]
+  │ المطلوب         │
+  └─────────────────┘
+                        </pre>
+                    </div>
+                </div>
+
+                <div class="terminology">
+                    <h5>🔖 الرموز الخاصة في الترميز</h5>
+                    <div class="table-container">
+                        <table>
+                            <tr>
+                                <th>الرمز</th>
+                                <th>الاسم</th>
+                                <th>الوظيفة</th>
+                                <th>مثال</th>
+                            </tr>
+                            <tr>
+                                <td><strong>BOS</strong></td>
+                                <td>Beginning of Sequence</td>
+                                <td>بداية التسلسل</td>
+                                <td>[BOS] النص هنا</td>
+                            </tr>
+                            <tr>
+                                <td><strong>EOS</strong></td>
+                                <td>End of Sequence</td>
+                                <td>نهاية التسلسل</td>
+                                <td>النص هنا [EOS]</td>
+                            </tr>
+                            <tr>
+                                <td><strong>PAD</strong></td>
+                                <td>Padding Token</td>
+                                <td>حشو للطول الثابت</td>
+                                <td>النص [PAD] [PAD]</td>
+                            </tr>
+                            <tr>
+                                <td><strong>UNK</strong></td>
+                                <td>Unknown Token</td>
+                                <td>كلمة غير معروفة</td>
+                                <td>هذا [UNK] غريب</td>
+                            </tr>
+                            <tr>
+                                <td><strong>SEP</strong></td>
+                                <td>Separator Token</td>
+                                <td>فاصل بين الجمل</td>
+                                <td>جملة1 [SEP] جملة2</td>
+                            </tr>
+                        </table>
+                    </div>
+                </div>
+
+                <div class="code-block">
+                    <h5>💻 تنفيذ دالة الترميز</h5>
+                    <pre><code>def tokenize_data(self, data: List[Dict[str, str]]) -> Dict[str, List]:
+    """
+    ترميز البيانات
+    Tokenize data
+    """
+    tokenized_data = {
+        "input_ids": [],
+        "attention_mask": [],
+        "labels": []
+    }
+    
+    for example in tqdm(data, desc="Tokenizing"):
+        # تنسيق النص
+        formatted_text = self.format_conversation(
+            example["input"], 
+            example["output"]
+        )
+        
+        # ترميز النص
+        encoded = self.tokenizer(
+            formatted_text,
+            max_length=self.config.MAX_LENGTH,
+            padding="max_length",
+            truncation=True,
+            return_tensors="pt"
+        )
+        
+        tokenized_data["input_ids"].append(encoded["input_ids"].squeeze())
+        tokenized_data["attention_mask"].append(encoded["attention_mask"].squeeze())
+        tokenized_data["labels"].append(encoded["input_ids"].squeeze())
+    
+    return tokenized_data</code></pre>
+                </div>
+
+                <div class="info-box">
+                    <h5>🧠 فهم معاملات الترميز</h5>
+                    <ul>
+                        <li><strong>max_length:</strong> الطول الأقصى للتسلسل (512 في مشروعنا)</li>
+                        <li><strong>padding="max_length":</strong> حشو جميع التسلسلات لنفس الطول</li>
+                        <li><strong>truncation=True:</strong> قطع النصوص الطويلة</li>
+                        <li><strong>return_tensors="pt":</strong> إرجاع PyTorch tensors</li>
+                    </ul>
+                </div>
+            </div>
+
+            <div class="concept-box">
+                <h4>📝 تنسيق المحادثات للتدريب</h4>
+                
+                <div class="deep-dive">
+                    <h5>استراتيجية تنسيق المحادثات</h5>
+                    <p>
+                        تنسيق المحادثات بطريقة صحيحة أمر بالغ الأهمية لتدريب النماذج اللغوية. 
+                        النموذج يجب أن يفهم الفرق بين:
+                    </p>
+                    <ul>
+                        <li><strong>المدخل (Input):</strong> السؤال أو الطلب من المستخدم</li>
+                        <li><strong>المخرج (Output):</strong> الإجابة المطلوبة من النموذج</li>
+                        <li><strong>السياق (Context):</strong> معلومات إضافية مساعدة</li>
+                    </ul>
+                </div>
+
+                <div class="code-block">
+                    <h5>🎨 دالة تنسيق المحادثة</h5>
+                    <pre><code>def format_conversation(self, input_text: str, output_text: str) -> str:
+    """
+    تنسيق المحادثة للتدريب
+    Format conversation for training
+    """
+    # تنسيق خاص بنموذج Gemma
+    formatted = f"<bos>### Human: {input_text}\n\n### Assistant: {output_text}<eos>"
+    return formatted</code></pre>
+                </div>
+
+                <div class="explanation-box">
+                    <h5>🔍 تحليل التنسيق المستخدم</h5>
+                    <p><strong>العناصر الأساسية:</strong></p>
+                    <ul>
+                        <li><strong>&lt;bos&gt;:</strong> إشارة بداية المحادثة</li>
+                        <li><strong>### Human:</strong> يحدد كلام المستخدم</li>
+                        <li><strong>### Assistant:</strong> يحدد رد النموذج</li>
+                        <li><strong>&lt;eos&gt;:</strong> إشارة نهاية المحادثة</li>
+                        <li><strong>\n\n:</strong> فواصل واضحة بين الأجزاء</li>
+                    </ul>
+                    
+                    <p><strong>مثال على التنسيق:</strong></p>
+                    <div class="code-block">
+<pre>&lt;bos&gt;### Human: ما هو الذكاء الاصطناعي؟
+
+### Assistant: الذكاء الاصطناعي هو مجال في علوم الكمبيوتر...&lt;eos&gt;</pre>
+                    </div>
+                </div>
+            </div>
+
+            <div class="deep-dive">
+                <h4>🎲 إنشاء البيانات التجريبية</h4>
+                
+                <h5>فلسفة إنشاء البيانات عالية الجودة</h5>
+                <div class="explanation-box">
+                    <p>
+                        في مشروعنا، نقوم بإنشاء بيانات تجريبية متنوعة وعالية الجودة تغطي:
+                    </p>
+                    <ul>
+                        <li><strong>اللغة العربية:</strong> أسئلة وأجوبة باللغة العربية</li>
+                        <li><strong>اللغة الإنجليزية:</strong> محتوى متنوع بالإنجليزية</li>
+                        <li><strong>مواضيع متعددة:</strong> تقنية، علمية، ثقافية</li>
+                        <li><strong>مستويات صعوبة مختلفة:</strong> من البسيط للمعقد</li>
+                    </ul>
+                </div>
+
+                <div class="table-container">
+                    <h5>📊 توزيع البيانات التجريبية</h5>
+                    <table>
+                        <tr>
+                            <th>الفئة</th>
+                            <th>عدد الأمثلة</th>
+                            <th>اللغة</th>
+                            <th>الهدف</th>
+                        </tr>
+                        <tr>
+                            <td>معلومات عامة</td>
+                            <td>4</td>
+                            <td>عربي/إنجليزي</td>
+                            <td>التعرف على المفاهيم الأساسية</td>
+                        </tr>
+                        <tr>
+                            <td>تقنية</td>
+                            <td>3</td>
+                            <td>عربي/إنجليزي</td>
+                            <td>شرح المفاهيم التقنية</td>
+                        </tr>
+                        <tr>
+                            <td>برمجة</td>
+                            <td>2</td>
+                            <td>عربي/إنجليزي</td>
+                            <td>مساعدة في البرمجة</td>
+                        </tr>
+                        <tr>
+                            <td>تطبيقي</td>
+                            <td>1</td>
+                            <td>عربي</td>
+                            <td>حل مشاكل عملية</td>
+                        </tr>
+                        <tr style="font-weight: bold; background: #e8f4fd;">
+                            <td>المجموع</td>
+                            <td>10+</td>
+                            <td>ثنائي اللغة</td>
+                            <td>تدريب شامل</td>
+                        </tr>
+                    </table>
+                </div>
+
+                <div class="code-block">
+                    <h5>🌟 مثال على البيانات عالية الجودة</h5>
+                    <pre><code>{
+    "input": "ما هو الذكاء الاصطناعي؟",
+    "output": "الذكاء الاصطناعي هو مجال في علوم الكمبيوتر يهدف إلى إنشاء أنظمة قادرة على محاكاة الذكاء البشري وأداء مهام تتطلب تفكيراً ذكياً."
+},
+{
+    "input": "How do transformers work in NLP?",
+    "output": "Transformers use self-attention mechanisms to process sequences of data, allowing them to understand relationships between words regardless of their position in the text."
+}</code></pre>
+                </div>
+
+                <div class="info-box">
+                    <h5>✨ خصائص البيانات عالية الجودة</h5>
+                    <ul>
+                        <li><strong>الوضوح:</strong> أسئلة واضحة ومحددة</li>
+                        <li><strong>الصحة:</strong> معلومات دقيقة وموثوقة</li>
+                        <li><strong>الشمولية:</strong> إجابات كاملة ومفيدة</li>
+                        <li><strong>التنوع:</strong> تغطية مواضيع مختلفة</li>
+                        <li><strong>التوازن:</strong> توزيع عادل بين اللغات والمواضيع</li>
+                    </ul>
+                </div>
+            </div>
+
+            <div class="warning-box">
+                <h4>⚠️ تحديات معالجة البيانات</h4>
+                
+                <h5>1. التحديات التقنية</h5>
+                <ul>
+                    <li><strong>الترميز متعدد اللغات:</strong> التعامل مع العربية والإنجليزية</li>
+                    <li><strong>طول التسلسلات:</strong> إدارة النصوص الطويلة</li>
+                    <li><strong>استهلاك الذاكرة:</strong> معالجة كميات كبيرة من البيانات</li>
+                    <li><strong>وقت المعالجة:</strong> تسريع عملية الترميز</li>
+                </ul>
+
+                <h5>2. التحديات النوعية</h5>
+                <ul>
+                    <li><strong>جودة البيانات:</strong> ضمان صحة المحتوى</li>
+                    <li><strong>التوازن:</strong> توزيع عادل بين الفئات</li>
+                    <li><strong>التنوع:</strong> تجنب التكرار والملل</li>
+                    <li><strong>الصلة:</strong> محتوى مناسب للهدف التعليمي</li>
+                </ul>
+
+                <h5>3. الحلول المطبقة</h5>
+                <ul>
+                    <li><strong>معالجة تدريجية:</strong> تقسيم البيانات لدفعات صغيرة</li>
+                    <li><strong>التحقق التلقائي:</strong> فحص جودة البيانات آلياً</li>
+                    <li><strong>التنظيف الذكي:</strong> إزالة البيانات المكررة أو الخاطئة</li>
+                    <li><strong>المراقبة المستمرة:</strong> تتبع إحصائيات المعالجة</li>
+                </ul>
+            </div>
+
+            <div class="mathematical-formula">
+                <h4>📊 تحليل كفاءة معالجة البيانات</h4>
+                
+                <p><strong>معادلة وقت المعالجة:</strong></p>
+                <code>T_processing = (N_samples × Avg_length × Tokenization_time) / CPU_cores</code>
+                
+                <p><strong>للمشروع الحالي:</strong></p>
+                <ul style="text-align: right; list-style: none;">
+                    <li>عدد الأمثلة: ~20 مثال</li>
+                    <li>متوسط الطول: ~100 كلمة</li>
+                    <li>وقت الترميز: ~0.01 ثانية/كلمة</li>
+                    <li><strong>الوقت الإجمالي: ~20 ثانية</strong></li>
+                </ul>
+
+                <p><strong>معادلة استهلاك الذاكرة:</strong></p>
+                <code>Memory = N_samples × Max_length × (4_bytes + Attention_matrix)</code>
+                <code>Memory ≈ 20 × 512 × 4 = ~40 KB (صغير جداً)</code>
+            </div>
+
+            <div class="concept-box">
+                <h4>🔄 تقسيم البيانات (Train/Validation Split)</h4>
+                
+                <div class="deep-dive">
+                    <h5>أهمية تقسيم البيانات</h5>
+                    <p>
+                        تقسيم البيانات إلى مجموعتين منفصلتين أمر أساسي لضمان:
+                    </p>
+                    <ul>
+                        <li><strong>التدريب الصحيح:</strong> تعلم النموذج من البيانات</li>
+                        <li><strong>التقييم العادل:</strong> اختبار الأداء على بيانات جديدة</li>
+                        <li><strong>تجنب الإفراط في التدريب:</strong> منع حفظ البيانات</li>
+                        <li><strong>قياس التعميم:</strong> قدرة النموذج على التعامل مع المجهول</li>
+                    </ul>
+                </div>
+
+                <div class="code-block">
+                    <h5>✂️ دالة تقسيم البيانات</h5>
+                    <pre><code>def split_data(self, data: List[Dict[str, str]]) -> Tuple[List[Dict[str, str]], List[Dict[str, str]]]:
+    """
+    تقسيم البيانات إلى تدريب وتحقق
+    Split data into train and validation
+    """
+    # خلط البيانات لضمان التوزيع العشوائي
+    random.shuffle(data)
+    
+    # حساب نقطة التقسيم (90% تدريب، 10% تحقق)
+    split_point = int(len(data) * (1 - self.config.VALIDATION_SPLIT))
+    
+    train_data = data[:split_point]
+    val_data = data[split_point:]
+    
+    print(f"📊 بيانات التدريب: {len(train_data)} مثال")
+    print(f"📊 بيانات التحقق: {len(val_data)} مثال")
+    
+    return train_data, val_data</code></pre>
+                </div>
+
+                <div class="table-container">
+                    <h5>📈 استراتيجيات التقسيم المختلفة</h5>
+                    <table>
+                        <tr>
+                            <th>الاستراتيجية</th>
+                            <th>نسبة التدريب</th>
+                            <th>نسبة التحقق</th>
+                            <th>الاستخدام المثالي</th>
+                        </tr>
+                        <tr style="background: #e8f4fd;">
+                            <td><strong>المشروع الحالي</strong></td>
+                            <td>90%</td>
+                            <td>10%</td>
+                            <td>البيانات الصغيرة</td>
+                        </tr>
+                        <tr>
+                            <td>التقسيم الكلاسيكي</td>
+                            <td>80%</td>
+                            <td>20%</td>
+                            <td>البيانات المتوسطة</td>
+                        </tr>
+                        <tr>
+                            <td>التقسيم المحافظ</td>
+                            <td>70%</td>
+                            <td>30%</td>
+                            <td>البيانات الحساسة</td>
+                        </tr>
+                        <tr>
+                            <td>البيانات الكبيرة</td>
+                            <td>95%</td>
+                            <td>5%</td>
+                            <td>ملايين الأمثلة</td>
+                        </tr>
+                    </table>
+                </div>
+            </div>
+
+            <div class="info-box">
+                <h4>💾 حفظ البيانات المعدة</h4>
+                
+                <h5>استراتيجية الحفظ الذكية</h5>
+                <p>
+                    يتم حفظ البيانات المعدة بطريقة منظمة لضمان سهولة الوصول والاستخدام:
+                </p>
+
+                <div class="code-block">
+                    <h5>📁 هيكل حفظ البيانات</h5>
+                    <pre><code>data/
+├── processed_dataset/
+│   ├── train/
+│   │   ├── dataset.arrow
+│   │   └── state.json
+│   └── validation/
+│       ├── dataset.arrow
+│       └── state.json
+└── dataset_info.json</code></pre>
+                </div>
+
+                <div class="explanation-box">
+                    <h5>📄 محتويات ملف dataset_info.json</h5>
+                    <div class="code-block">
+<pre>{
+  "train_samples": 18,
+  "val_samples": 2,
+  "max_length": 512,
+  "model_name": "gemma3:270m",
+  "tokenizer_name": "google/gemma-2b",
+  "created_at": "2024-01-15T10:30:00",
+  "languages": ["ar", "en"],
+  "categories": ["general", "technical", "programming"]
+}</pre>
+                    </div>
+                </div>
+
+                <h5>مزايا هذا النهج:</h5>
+                <ul>
+                    <li><strong>السرعة:</strong> تحميل سريع للبيانات المعدة</li>
+                    <li><strong>الموثوقية:</strong> تتبع إصدارات البيانات</li>
+                    <li><strong>التوافق:</strong> يعمل مع مكتبة datasets</li>
+                    <li><strong>المرونة:</strong> إمكانية التعديل اللاحق</li>
+                </ul>
+            </div>
+        </section>
+
+    </div>
+
+    <script>
+        // Set current date
+        document.getElementById('current-date').textContent = new Date().toLocaleDateString('ar-SA');
+        
+        // Smooth scrolling for anchor links
+        document.querySelectorAll('a[href^="#"]').forEach(anchor => {
+            anchor.addEventListener('click', function (e) {
+                e.preventDefault();
+                const target = document.querySelector(this.getAttribute('href'));
+                if (target) {
+                    target.scrollIntoView({
+                        behavior: 'smooth',
+                        block: 'start'
+                    });
+                }
+            });
+        });
+    </script>
+</body>
+</html>
